@@ -161,12 +161,11 @@ function footer(relative = '..') {
 
 function articleCard(article, relative = '.') {
   const category = categoryFor(article.category);
-  const isPillar = article.qualityTier === 'pillar';
   return `<article class="knowledge-card" data-library-card data-search="${escapeHtml(`${article.title} ${article.description} ${category.name}`)}">
-    <span class="knowledge-card__category">${escapeHtml(category.name)} · ${isPillar ? 'ملف معمّق' : 'موجز'}</span>
+    <span class="knowledge-card__category">${escapeHtml(category.name)} · ملف معمّق</span>
     <h3><a href="${relative}/library/${article.slug}.html">${escapeHtml(article.title)}</a></h3>
     <p>${escapeHtml(article.description)}</p>
-    <div class="knowledge-card__meta"><span>${article.hadithRefs?.length ? `${article.hadithRefs.length} حديث موثق` : `${article.quranRefs.length} مواضع قرآنية`}</span><span>${article.sections.length} محاور</span><span>${isPillar ? 'مفهرس' : 'قيد التوسعة'}</span></div>
+    <div class="knowledge-card__meta"><span>${article.hadithRefs?.length ? `${article.hadithRefs.length} حديث موثق` : `${article.quranRefs.length} مواضع قرآنية`}</span><span>${article.sections.length} محاور</span></div>
     <a class="knowledge-card__link" href="${relative}/library/${article.slug}.html">اقرأ المقالة <span aria-hidden="true">←</span></a>
   </article>`;
 }
@@ -296,7 +295,7 @@ function renderArticle(article) {
       </header>
       <aside class="source-boundary" aria-label="حدود المقالة">
         <strong>حالة المراجعة بشفافية</strong>
-        <p>${escapeHtml(article.reviewLevel)}. مواضع القرآن وروابط تخريج الحديث المعلنة هي المصادر الأولى، أما الشرح والدروس فصياغة تعليمية أصلية من فريق نور وليست نصاً من الوحي ولا فتوى. ${isPillar ? 'اجتازت هذه الصفحة بوابة النشر المعمّق وتدخل في خريطة Google.' : 'هذه نسخة موجزة غير مفهرسة وغير معروضة للإعلانات حتى تستكمل التوسعة والمراجعة.'}</p>
+        <p>${escapeHtml(article.reviewLevel)}. مواضع القرآن وروابط تخريج الحديث المعلنة هي المصادر الأولى، أما الشرح والدروس فصياغة تعليمية أصلية من فريق نور وليست نصاً من الوحي ولا فتوى.</p>
       </aside>
       <nav class="article-toc" aria-label="فهرس المقالة">
         <strong>في هذه الصفحة</strong>
@@ -373,7 +372,6 @@ function renderArticle(article) {
 function renderCategory(category) {
   const categoryArticles = articlesForCategory(category.slug);
   const pillarArticles = categoryArticles.filter((article) => article.qualityTier === 'pillar');
-  const briefArticles = categoryArticles.filter((article) => article.qualityTier !== 'pillar');
   const canonical = `${SITE_URL}/library/${category.slug}.html`;
   const schema = {
     '@context': 'https://schema.org',
@@ -403,15 +401,11 @@ function renderCategory(category) {
       <span class="knowledge-eyebrow">${escapeHtml(category.eyebrow)}</span>
       <h1>${escapeHtml(category.name)}</h1>
       <p>${escapeHtml(category.description)}</p>
-      <div class="collection-count">${pillarArticles.length} ملفات معمّقة مفهرسة · ${briefArticles.length} موجزات قيد التوسعة</div>
+      <div class="collection-count">${pillarArticles.length} مقالات معمّقة</div>
     </header>
     <section class="library-catalog" aria-labelledby="pillarCategoryTitle">
-      <div class="catalog-heading"><div><span>النسخة المرجعية</span><h2 id="pillarCategoryTitle">ملفات اجتازت بوابة النشر</h2></div></div>
+      <div class="catalog-heading"><div><span>النسخة المرجعية</span><h2 id="pillarCategoryTitle">مقالات هذا القسم</h2></div></div>
       <div class="knowledge-grid">${pillarArticles.map((article) => articleCard(article, '..')).join('')}</div>
-    </section>
-    <section class="library-catalog briefs-catalog" aria-labelledby="briefCategoryTitle">
-      <div class="catalog-heading"><div><span>مسار التطوير</span><h2 id="briefCategoryTitle">موجزات متاحة وغير مفهرسة</h2></div><p>لا إعلانات داخلها حتى تكتمل</p></div>
-      <div class="knowledge-grid">${briefArticles.map((article) => articleCard(article, '..')).join('')}</div>
     </section>
     <aside class="editorial-callout">
       <h2>منهج واحد في جميع الصفحات</h2>
@@ -464,20 +458,19 @@ function renderIndex() {
         <div class="library-search"><label for="librarySearch">ابحث في المكتبة</label><input id="librarySearch" type="search" placeholder="مثال: يوسف، التوبة، التفسير…" autocomplete="off" /></div>
       </div>
       <dl class="library-metrics">
-        <div><dt>${indexableArticles.length}</dt><dd>ملفاً معمّقاً مفهرساً</dd></div>
+        <div><dt>${indexableArticles.length}</dt><dd>مقالاً معمّقاً</dd></div>
         <div><dt>${categories.length}</dt><dd>أبواب رئيسية</dd></div>
-        <div><dt>${articles.length - indexableArticles.length}</dt><dd>موجزاً في مسار التوسعة</dd></div>
       </dl>
     </header>
     <section class="category-door-grid" aria-label="أبواب المكتبة">
       ${categories.map((category) => `<a href="library/${category.slug}.html">
         <span>${escapeHtml(category.eyebrow)}</span><strong>${escapeHtml(category.name)}</strong>
-        <p>${escapeHtml(category.description)}</p><small>${articlesForCategory(category.slug).length} مقالة ←</small>
+        <p>${escapeHtml(category.description)}</p><small>${indexableArticles.filter((article) => article.category === category.slug).length} مقالة ←</small>
       </a>`).join('')}
     </section>
     <section class="library-catalog" aria-labelledby="catalogTitle">
-      <div class="catalog-heading"><div><span>كل الصفحات</span><h2 id="catalogTitle">تصفّح الموسوعة</h2></div><p id="resultCount" aria-live="polite">${articles.length} نتيجة</p></div>
-      <div class="knowledge-grid" id="libraryGrid">${articles.map((article) => articleCard(article)).join('')}</div>
+      <div class="catalog-heading"><div><span>كل الصفحات</span><h2 id="catalogTitle">تصفّح الموسوعة</h2></div><p id="resultCount" aria-live="polite">${indexableArticles.length} نتيجة</p></div>
+      <div class="knowledge-grid" id="libraryGrid">${indexableArticles.map((article) => articleCard(article)).join('')}</div>
       <p class="no-results" id="noResults" hidden>لم نعثر على نتيجة. جرّب كلمة أقصر أو تصفح أحد الأبواب.</p>
     </section>
     <aside class="editorial-callout">
@@ -643,7 +636,7 @@ function renderCorrections() {
   <main class="knowledge-shell methodology-shell">
     <header class="collection-hero"><span class="knowledge-eyebrow">الثقة تقبل التصحيح</span><h1>سجل التصحيحات والتحديثات</h1><p>نعلن هنا التغييرات التي تمس معنى المادة أو مصدرها أو مستوى مراجعتها. تصحيح الإملاء والتنسيق لا يُسجل كتغيير جوهري.</p><div class="collection-count">آخر تحديث: ${formatDate(REVIEW_DATE)}</div></header>
     <section class="review-pipeline" aria-labelledby="changeLogTitle"><h2 id="changeLogTitle">آخر التغييرات المنهجية</h2><ol>
-      <li><strong>${formatDate(REVIEW_DATE)}</strong><span>توسيع الموسوعة إلى ${indexableArticles.length} ملفاً معمقاً مفهرساً، وإضافة قسم شرح الحديث بألفاظ موثقة وروابط تخريج ظاهرة، مع إبقاء الموجزات غير المكتملة خارج الفهرسة والإعلانات.</span></li>
+      <li><strong>${formatDate(REVIEW_DATE)}</strong><span>توسيع الموسوعة إلى ${indexableArticles.length} مقالاً معمقاً، وإضافة قسم شرح الحديث مع روابط التخريج.</span></li>
       <li><strong>${formatDate(REVIEW_DATE)}</strong><span>إضافة روابط مباشرة لكل موضع قرآني إلى التفسير الميسر وتفسير السعدي، وتقسيم خريطة الموقع حسب نوع الصفحة.</span></li>
       <li><strong>27 أغسطس 2026</strong><span>إطلاق سياسة التحرير وصفحة فريق نور ومنهجية التوثيق وقناة الإبلاغ عن الخطأ.</span></li>
     </ol></section>
@@ -663,7 +656,7 @@ function renderHtmlSitemap() {
   })}
 <body class="knowledge-page">
   ${nav('.', 'library')}
-  <main class="knowledge-shell methodology-shell"><header class="collection-hero"><span class="knowledge-eyebrow">وصول واضح بلا صفحات يتيمة</span><h1>خريطة موقع نور</h1><p>هذه الخريطة تعرض الصفحات المعتمدة للفهرسة. الموجزات قيد التوسعة تبقى متاحة من داخل أبواب المكتبة ولا تدخل خريطة Google.</p></header>
+  <main class="knowledge-shell methodology-shell"><header class="collection-hero"><span class="knowledge-eyebrow">وصول واضح بلا صفحات يتيمة</span><h1>خريطة موقع نور</h1><p>تصفّح صفحات نور وأبواب الموسوعة ومقالاتها.</p></header>
     <section class="methodology-grid"><article><h2>الأقسام الرئيسية</h2><ul><li><a href="./">الرئيسية</a></li><li><a href="quran.html">القرآن الكريم</a></li><li><a href="adhkar.html">الأذكار</a></li><li><a href="duas.html">الأدعية</a></li><li><a href="salat.html">مواقيت الصلاة</a></li><li><a href="articles.html">الموسوعة</a></li><li><a href="app.html">تطبيق Android</a></li></ul></article>
     <article><h2>الثقة والسياسات</h2><ul><li><a href="about.html">من نحن</a></li><li><a href="authors/editorial-team.html">فريق التحرير</a></li><li><a href="sources.html">المراجع والمنهجية</a></li><li><a href="editorial-policy.html">سياسة التحرير</a></li><li><a href="corrections.html">سجل التصحيحات</a></li><li><a href="privacy-policy.html">الخصوصية</a></li></ul></article></section>
     ${categories.map((category) => `<section class="reference-directory"><h2><a href="library/${category.slug}.html">${escapeHtml(category.name)}</a></h2><div>${indexableArticles.filter((article) => article.category === category.slug).map((article) => `<article><h3><a href="library/${article.slug}.html">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.description)}</p></article>`).join('')}</div></section>`).join('')}
@@ -699,7 +692,7 @@ function renderHomeLibrarySection() {
       <div class="section-heading">
         <span>موسوعة عربية بمراجع معلنة</span>
         <h2 id="publisherContentTitle">${indexableArticles.length} ملفاً معمّقاً يقودك من المصدر إلى المعنى والعمل</h2>
-        <p>نعرض الملفات التي اجتازت بوابة النشر بوضوح، ونبقي ${articles.length - indexableArticles.length} موجزاً خارج الفهرسة والإعلانات إلى أن تكتمل توسعتها. لكل ملف مواضع قرآنية مباشرة وحدود تحريرية ومستوى مراجعة معلن.</p>
+        <p>تصفّح قصص القرآن والسيرة وشرح الحديث، مع روابط للآيات والمراجع التي بُني عليها كل مقال.</p>
       </div>
       <div class="home-category-links">
         ${categories.map((category) => `<a href="library/${category.slug}.html"><strong>${escapeHtml(category.name)}</strong><span>${articlesForCategory(category.slug).filter((article) => article.qualityTier === 'pillar').length} ملفات معمّقة</span></a>`).join('')}
@@ -726,7 +719,7 @@ export async function generateLibrary(outDir) {
   ]);
 
   await Promise.all([
-    ...articles.map((article) => writeFile(join(libraryDir, `${article.slug}.html`), renderArticle(article))),
+    ...indexableArticles.map((article) => writeFile(join(libraryDir, `${article.slug}.html`), renderArticle(article))),
     ...categories.map((category) => writeFile(join(libraryDir, `${category.slug}.html`), renderCategory(category))),
     writeFile(join(outDir, 'articles.html'), renderIndex()),
     writeFile(join(outDir, 'sources.html'), renderSources()),
@@ -749,7 +742,8 @@ export async function generateLibrary(outDir) {
   if (!expandedHome.includes('library-home-expansion')) {
     throw new Error('Could not find the homepage publisher-content section.');
   }
-  await writeFile(homePath, expandedHome);
+  const editorialFirst = expandedHome.replace(/(<section class="hero-panel spiritual-home-hero"[\s\S]*?<\/section>)([\s\S]*?)(<section class="publisher-content library-home-expansion"[\s\S]*?<\/section>)/, '$1\n    $3$2');
+  await writeFile(homePath, editorialFirst);
 
   const coreEntries = coreSeoPages.map((page) => ({ url: page.canonical, lastmod: page.modified }));
   const encyclopediaEntries = [
@@ -762,5 +756,5 @@ export async function generateLibrary(outDir) {
     writeFile(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE_URL}/sitemaps/core.xml</loc><lastmod>${SEO_RELEASE_DATE}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemaps/encyclopedia.xml</loc><lastmod>${REVIEW_DATE}</lastmod></sitemap>\n</sitemapindex>\n`)
   ]);
 
-  console.log(`Generated ${indexableArticles.length} indexed pillar files, ${articles.length - indexableArticles.length} noindex briefs, ${categories.length} hubs, and split sitemaps.`);
+  console.log(`Generated ${indexableArticles.length} indexed pillar files, ${articles.length - indexableArticles.length} unpublished drafts, ${categories.length} hubs, and split sitemaps.`);
 }
