@@ -107,7 +107,7 @@ for (const article of pillarArticles) {
   if (!encyclopediaSitemap.includes(`/library/${article.slug}.html`)) failures.push(`sitemap: missing pillar ${article.slug}`);
 }
 for (const article of briefArticles) {
-  if (encyclopediaSitemap.includes(`/library/${article.slug}.html`)) failures.push(`sitemap: noindex brief leaked ${article.slug}`);
+  if (encyclopediaSitemap.includes(`/library/${article.slug}.html`) || await exists(join(dist, 'library', `${article.slug}.html`))) failures.push(`draft leaked into build: ${article.slug}`);
 }
 for (const required of ['corrections.html', 'sitemap.html', 'feed.xml', '404.html']) {
   if (!await exists(join(dist, required))) failures.push(`missing generated trust/discovery file: ${required}`);
@@ -123,5 +123,5 @@ if (failures.length) {
   console.error(failures.join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`Library audit passed: ${pillarArticles.length} indexed pillars, ${briefArticles.length} noindex/ad-free briefs, ${categories.length} hubs, split sitemaps, ${editorialRoadmap.length} gated topics.`);
+  console.log(`Library audit passed: ${pillarArticles.length} indexed pillars, ${briefArticles.length} unpublished drafts, ${categories.length} hubs, split sitemaps, ${editorialRoadmap.length} gated topics.`);
 }
