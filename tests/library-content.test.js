@@ -67,13 +67,12 @@ test('website build generates discoverable pages, structured data, and a complet
 
   const { articles, categories } = await import('../content/library-data.mjs');
   const pillar = articles.find((article) => article.qualityTier === 'pillar');
-  const brief = articles.find((article) => article.qualityTier === 'brief');
+  const drafts = articles.filter((article) => article.qualityTier === 'brief');
   const samplePath = join(rootDir, 'dist', 'library', `${pillar.slug}.html`);
   const sample = await readFile(samplePath, 'utf8');
   const sitemap = await readFile(join(rootDir, 'dist', 'sitemap.xml'), 'utf8');
   const encyclopediaSitemap = await readFile(join(rootDir, 'dist', 'sitemaps', 'encyclopedia.xml'), 'utf8');
   const coreSitemap = await readFile(join(rootDir, 'dist', 'sitemaps', 'core.xml'), 'utf8');
-  const briefPage = await readFile(join(rootDir, 'dist', 'library', `${brief.slug}.html`), 'utf8');
   const index = await readFile(join(rootDir, 'dist', 'articles.html'), 'utf8');
   const home = await readFile(join(rootDir, 'dist', 'index.html'), 'utf8');
   const author = await readFile(join(rootDir, 'dist', 'authors', 'editorial-team.html'), 'utf8');
@@ -89,8 +88,9 @@ test('website build generates discoverable pages, structured data, and a complet
   assert.match(sample, /class="inline-citation"/);
   assert.match(sample, /فريق تحرير نور/);
   assert.match(index, /data-library-card/);
-  assert.match(index, new RegExp(`${articles.filter((article) => article.qualityTier === 'pillar').length}.*ملفاً معمّقاً مفهرساً`, 's'));
+  assert.match(index, new RegExp(`${articles.filter((article) => article.qualityTier === 'pillar').length}.*مقالاً معمّقاً`, 's'));
   assert.match(home, /library-home-expansion/);
+  assert.ok(home.indexOf('library-home-expansion') < home.indexOf('premium-manifesto'), 'show editorial library before companion features');
   assert.match(home, /href="library\.css"/);
   assert.match(author, /لا ندّعي مراجعة شرعية خارجية غير موجودة/);
   assert.match(sitemap, /<sitemapindex/);
@@ -112,8 +112,12 @@ test('website build generates discoverable pages, structured data, and a complet
   assert.match(hadithPage, /نص الحديث وتخريجه/);
   assert.match(hadithPage, /hadeethenc\.com\/ar\/browse\/hadith\/\d+/);
   assert.match(hadithPage, /الدرجة والمصدر/);
-  assert.match(briefPage, /noindex,follow/);
-  assert.doesNotMatch(briefPage, /pagead2\.googlesyndication\.com/);
+  const catalogs = [index, home, encyclopediaSitemap, await readFile(join(rootDir, 'dist', 'feed.xml'), 'utf8'), ...await Promise.all(categories.map(({ slug }) => readFile(join(rootDir, 'dist', 'library', `${slug}.html`), 'utf8')))];
+  for (const draft of drafts) {
+    await assert.rejects(readFile(join(rootDir, 'dist', 'library', `${draft.slug}.html`)), { code: 'ENOENT' });
+    assert.ok(catalogs.every((html) => !html.includes(`/library/${draft.slug}.html`) && !html.includes(`href="${draft.slug}.html`)));
+  }
+  assert.ok(catalogs.every((html) => !/قيد التوسعة|مفهرس|بوابة النشر|مسار التطوير/.test(html)));
 
   const visibleText = sample
     .replace(/<script[\s\S]*?<\/script>/g, ' ')
@@ -130,7 +134,7 @@ test('website build generates discoverable pages, structured data, and a complet
     } else {
       assert.doesNotMatch(encyclopediaSitemap, new RegExp(`/library/${article.slug}\\.html`));
     }
-    await stat(join(rootDir, 'dist', 'library', `${article.slug}.html`));
+    if (article.qualityTier === 'pillar') await stat(join(rootDir, 'dist', 'library', `${article.slug}.html`));
   }
   for (const category of categories) {
     assert.match(encyclopediaSitemap, new RegExp(`/library/${category.slug}\\.html`));
