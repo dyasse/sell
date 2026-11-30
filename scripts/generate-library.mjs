@@ -10,7 +10,7 @@ import {
   categoryFor,
   sources
 } from '../content/library-data.mjs';
-import { SEO_RELEASE_DATE, coreSeoPages } from '../content/seo-pages.mjs';
+import { coreSeoPages } from '../content/seo-pages.mjs';
 
 const EDITORIAL_TEAM_URL = `${SITE_URL}/authors/editorial-team.html`;
 const indexableArticles = articles.filter((article) => article.qualityTier === 'pillar');
@@ -325,9 +325,12 @@ function renderArticle(article) {
         <p>نقل فريق نور اللفظ المختصر أعلاه من المصدر المرتبط. الشرح التالي صياغة تعليمية أصلية، ولا يستبدل الرجوع إلى كتب الشروح أو سؤال أهل العلم في الأحكام الخاصة.</p>
       </section>` : ''}
       <div class="knowledge-article__body">
-        ${article.sections.map(([heading, paragraph], index) => {
+        ${article.sections.map(([heading, paragraph, verse], index) => {
           const cited = usedSources[index % usedSources.length];
-          return `<section id="section-${index + 1}"><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(paragraph)} <a class="inline-citation" href="#ref-${cited.key}" aria-label="انظر المرجع ${cited.number}">[${cited.number}]</a></p></section>`;
+          const citation = verse && /^\d+\/\d+(?:-\d+)?$/.test(verse)
+            ? `<a class="inline-citation" href="https://quran.com/${verse}" rel="noopener noreferrer external">الآيات (${verse.replace('/', ':')})</a>`
+            : `<a class="inline-citation" href="#ref-${cited.key}" aria-label="انظر المرجع ${cited.number}">[${cited.number}]</a>`;
+          return `<section id="section-${index + 1}"><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(paragraph)} ${citation}</p></section>`;
         }).join('')}
         <section class="reading-method">
           <h2>كيف بُني هذا الفهم؟</h2>
@@ -745,15 +748,17 @@ export async function generateLibrary(outDir) {
   const editorialFirst = expandedHome.replace(/(<section class="hero-panel spiritual-home-hero"[\s\S]*?<\/section>)([\s\S]*?)(<section class="publisher-content library-home-expansion"[\s\S]*?<\/section>)/, '$1\n    $3$2');
   await writeFile(homePath, editorialFirst);
 
+  const latest = (entries) => entries.reduce((date, entry) => entry.lastmod > date ? entry.lastmod : date, '');
+  const storiesDate = latest(indexableArticles.map((article) => ({ lastmod: article.reviewedAt })));
   const coreEntries = coreSeoPages.map((page) => ({ url: page.canonical, lastmod: page.modified }));
   const encyclopediaEntries = [
-    ...categories.map((category) => ({ url: `${SITE_URL}/library/${category.slug}.html`, lastmod: REVIEW_DATE })),
+    ...categories.map((category) => ({ url: `${SITE_URL}/library/${category.slug}.html`, lastmod: category.slug === 'quran-stories' ? storiesDate : REVIEW_DATE })),
     ...indexableArticles.map((article) => ({ url: `${SITE_URL}/library/${article.slug}.html`, lastmod: article.reviewedAt }))
   ];
   await Promise.all([
     writeFile(join(sitemapsDir, 'core.xml'), urlSet(coreEntries)),
     writeFile(join(sitemapsDir, 'encyclopedia.xml'), urlSet(encyclopediaEntries)),
-    writeFile(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE_URL}/sitemaps/core.xml</loc><lastmod>${SEO_RELEASE_DATE}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemaps/encyclopedia.xml</loc><lastmod>${REVIEW_DATE}</lastmod></sitemap>\n</sitemapindex>\n`)
+    writeFile(join(outDir, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap><loc>${SITE_URL}/sitemaps/core.xml</loc><lastmod>${latest(coreEntries)}</lastmod></sitemap>\n  <sitemap><loc>${SITE_URL}/sitemaps/encyclopedia.xml</loc><lastmod>${latest(encyclopediaEntries)}</lastmod></sitemap>\n</sitemapindex>\n`)
   ]);
 
   console.log(`Generated ${indexableArticles.length} indexed pillar files, ${articles.length - indexableArticles.length} unpublished drafts, ${categories.length} hubs, and split sitemaps.`);
