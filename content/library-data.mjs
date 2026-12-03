@@ -1,10 +1,12 @@
 import { enhanceArticles } from './pillar-data.mjs';
+import { ramadanArticles, ramadanSources } from './ramadan.mjs';
 
 export const SITE_URL = 'https://nour-quran.com';
 export const PUBLISH_DATE = '2026-07-30';
 export const REVIEW_DATE = '2026-11-10';
 
 export const sources = {
+  ...ramadanSources,
   quran: {
     name: 'موسوعة القرآن الكريم',
     detail: 'للتثبت من السور والآيات والمواد القرآنية الصادرة عن جهات علمية معلنة.',
@@ -56,6 +58,12 @@ export const categories = [
     name: 'الإيمان والأخلاق',
     eyebrow: 'معنى يتحول إلى عمل',
     description: 'أدلة عملية في الإخلاص والصبر والشكر والتوبة والتوكل والصلاة وطلب العلم.'
+  },
+  {
+    slug: 'ramadan',
+    name: 'دليل رمضان',
+    eyebrow: 'من الاستعداد إلى ما بعد العيد',
+    description: 'أدلة عملية للاستعداد لرمضان، وتنظيم ورد القرآن والدعاء والعبادات، وفهم مقصد الصيام وحفظ أثره بعد العيد.'
   },
   {
     slug: 'prophetic-hadith',
@@ -575,14 +583,14 @@ const expandedStories = {
   ]
 };
 
-export const articles = enhanceArticles(baseArticles).map((article) => {
+export const articles = [...enhanceArticles(baseArticles).map((article) => {
   const sections = expandedStories[article.slug];
   if (!sections) return article;
   const quranRefs = article.slug === 'shuayb-market-ethics'
     ? ['الأعراف 85–93', 'هود 84–95', 'الشعراء 176–191']
     : article.quranRefs;
   return { ...article, quranRefs, sections, reviewedAt: '2026-11-30', qualityTier: 'pillar' };
-});
+}), ...ramadanArticles];
 
 export function categoryFor(slug) {
   return categories.find((category) => category.slug === slug);

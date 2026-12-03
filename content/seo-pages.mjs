@@ -13,7 +13,7 @@ const page = (path, title, description, schemaType, extra = {}) => ({
   schemaType,
   canonical: path === 'index.html' ? `${SITE_URL}/` : `${SITE_URL}/${path}`,
   indexable: true,
-  modified: ['index.html', 'articles.html', 'sitemap.html'].includes(path) ? '2026-11-30' : SEO_RELEASE_DATE,
+  modified: ['index.html', 'articles.html', 'sitemap.html'].includes(path) ? '2026-12-03' : SEO_RELEASE_DATE,
   ...extra
 });
 

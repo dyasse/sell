@@ -53,6 +53,11 @@ function quranReference(ref) {
 }
 
 const categoryGuides = {
+  ramadan: {
+    scope: 'تستند مواد رمضان إلى المواضع المباشرة من القرآن ومراجع الحديث المبيّنة. أما الجداول والمواقف اليومية فهي أمثلة تحريرية للتطبيق.',
+    caution: 'لا نخصص دعاءً أو عدداً أو ليلةً بلا دليل، ولا نعطي فتوى شخصية عن الصيام أو القضاء أو الزكاة.',
+    practice: 'جرّب خطوة واحدة من الدليل غداً، وسجّل الوقت الذي يناسبك وما ستغيره إن تعذر التنفيذ.'
+  },
   'quran-stories': {
     scope: 'نقرأ القصة من مواضعها المتعددة، ثم نميز بين الخبر القرآني، وما يشرحه المفسر، والدروس التربوية التي يصوغها المحرر.',
     caution: 'لا نكمل الفراغات بحكايات مشهورة لمجرد انسجامها مع القصة، ولا نحول العبرة العامة إلى حكم على أشخاص معاصرين.',
@@ -203,6 +208,7 @@ function renderArticle(article) {
     `إذا تعلق السؤال بفتوى أو حق شخصي أو نزاع، توقف عند الفهم العام واسأل مختصاً مؤهلاً يعرف تفاصيل الحالة.`
   ];
   const faq = [
+    ...(article.faq || []),
     {
       question: `ما الفكرة الأساسية في «${article.title}»؟`,
       answer: article.description
@@ -326,7 +332,7 @@ function renderArticle(article) {
       </section>` : ''}
       <div class="knowledge-article__body">
         ${article.sections.map(([heading, paragraph, verse], index) => {
-          const cited = usedSources[index % usedSources.length];
+          const cited = usedSources.find(({key}) => key === verse) || usedSources[index % usedSources.length];
           const citation = verse && /^\d+\/\d+(?:-\d+)?$/.test(verse)
             ? `<a class="inline-citation" href="https://quran.com/${verse}" rel="noopener noreferrer external">الآيات (${verse.replace('/', ':')})</a>`
             : `<a class="inline-citation" href="#ref-${cited.key}" aria-label="انظر المرجع ${cited.number}">[${cited.number}]</a>`;
@@ -406,6 +412,11 @@ function renderCategory(category) {
       <p>${escapeHtml(category.description)}</p>
       <div class="collection-count">${pillarArticles.length} مقالات معمّقة</div>
     </header>
+    ${category.slug === 'ramadan' ? `<section class="editorial-callout" aria-labelledby="ramadanStart">
+      <h2 id="ramadanStart">اختر الدليل حسب ما تحتاجه اليوم</h2>
+      <p>قبل الشهر، ابدأ بخطة الاستعداد واختبر موعد الورد على يوم عمل عادي. وفي أيام الصيام، ارجع إلى دليل العبادات لترتيب أولوياتك، وإلى دليل الدعاء لتمييز المأثور من الدعاء العام. بعد العيد، اختر عادة واحدة تستمر معك بدل محاولة إبقاء الجدول كله.</p>
+      <p><a href="ramadan-preparation.html">ابدأ بخطة الاستعداد</a> · <a href="ramadan-duas.html">اقرأ الأدعية ومصادرها</a> · <a href="ramadan-after-ramadan.html">راجع خطة ما بعد العيد</a></p>
+    </section>` : ''}
     <section class="library-catalog" aria-labelledby="pillarCategoryTitle">
       <div class="catalog-heading"><div><span>النسخة المرجعية</span><h2 id="pillarCategoryTitle">مقالات هذا القسم</h2></div></div>
       <div class="knowledge-grid">${pillarArticles.map((article) => articleCard(article, '..')).join('')}</div>
@@ -749,10 +760,10 @@ export async function generateLibrary(outDir) {
   await writeFile(homePath, editorialFirst);
 
   const latest = (entries) => entries.reduce((date, entry) => entry.lastmod > date ? entry.lastmod : date, '');
-  const storiesDate = latest(indexableArticles.map((article) => ({ lastmod: article.reviewedAt })));
+  const categoryDate = (slug) => latest(indexableArticles.filter((article) => article.category === slug).map((article) => ({ lastmod: article.reviewedAt }))) || REVIEW_DATE;
   const coreEntries = coreSeoPages.map((page) => ({ url: page.canonical, lastmod: page.modified }));
   const encyclopediaEntries = [
-    ...categories.map((category) => ({ url: `${SITE_URL}/library/${category.slug}.html`, lastmod: category.slug === 'quran-stories' ? storiesDate : REVIEW_DATE })),
+    ...categories.map((category) => ({ url: `${SITE_URL}/library/${category.slug}.html`, lastmod: categoryDate(category.slug) })),
     ...indexableArticles.map((article) => ({ url: `${SITE_URL}/library/${article.slug}.html`, lastmod: article.reviewedAt }))
   ];
   await Promise.all([
