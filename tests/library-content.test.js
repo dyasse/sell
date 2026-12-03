@@ -75,6 +75,19 @@ test('website build generates discoverable pages, structured data, and a complet
   const coreSitemap = await readFile(join(rootDir, 'dist', 'sitemaps', 'core.xml'), 'utf8');
   const index = await readFile(join(rootDir, 'dist', 'articles.html'), 'utf8');
   const home = await readFile(join(rootDir, 'dist', 'index.html'), 'utf8');
+  const ramadanHub = await readFile(join(rootDir, 'dist', 'library', 'ramadan.html'), 'utf8');
+  const ramadan = articles.filter(({category}) => category === 'ramadan');
+  assert.equal(ramadan.length, 6);
+  for (const page of [home, index, encyclopediaSitemap]) {
+    assert.ok(page.includes('library/ramadan.html'));
+  }
+  for (const {slug, sections, sourceKeys} of ramadan) {
+    assert.ok(ramadanHub.includes(`href="../library/${slug}.html"`));
+    assert.ok(encyclopediaSitemap.includes(`/library/${slug}.html`));
+    assert.ok(sections.every(([, , citation]) => /^\d+\/\d+(?:-\d+)?$/.test(citation) || sourceKeys.includes(citation)));
+  }
+  const ramadanDuas = await readFile(join(rootDir, 'dist', 'library', 'ramadan-duas.html'), 'utf8');
+  assert.ok(ramadanDuas.includes('https://sunnah.com/ibnmajah:3850'));
   const author = await readFile(join(rootDir, 'dist', 'authors', 'editorial-team.html'), 'utf8');
   const appPage = await readFile(join(rootDir, 'dist', 'app.html'), 'utf8');
   const quranPage = await readFile(join(rootDir, 'dist', 'quran.html'), 'utf8');
