@@ -284,6 +284,7 @@
     const wrapper = document.createElement("section");
     wrapper.id = "globalAudioPlayer";
     wrapper.className = "global-audio-player";
+    wrapper.setAttribute("data-nosnippet", "");
     wrapper.innerHTML = `
       <div class="audio-main-row">
         <button id="audioPlayPauseBtn" class="audio-control-btn" type="button" aria-label="تشغيل">

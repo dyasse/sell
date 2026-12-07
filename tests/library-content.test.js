@@ -127,7 +127,9 @@ test('website build generates discoverable pages, structured data, and a complet
   assert.match(hadithPage, /الدرجة والمصدر/);
   const catalogs = [index, home, encyclopediaSitemap, await readFile(join(rootDir, 'dist', 'feed.xml'), 'utf8'), ...await Promise.all(categories.map(({ slug }) => readFile(join(rootDir, 'dist', 'library', `${slug}.html`), 'utf8')))];
   for (const draft of drafts) {
-    await assert.rejects(readFile(join(rootDir, 'dist', 'library', `${draft.slug}.html`)), { code: 'ENOENT' });
+    const legacy = await readFile(join(rootDir, 'dist', 'library', `${draft.slug}.html`), 'utf8');
+    assert.match(legacy, /name="robots" content="noindex,follow"/);
+    assert.doesNotMatch(legacy, /pagead2\.googlesyndication\.com/);
     assert.ok(catalogs.every((html) => !html.includes(`/library/${draft.slug}.html`) && !html.includes(`href="${draft.slug}.html`)));
   }
   assert.ok(catalogs.every((html) => !/قيد التوسعة|مفهرس|بوابة النشر|مسار التطوير/.test(html)));

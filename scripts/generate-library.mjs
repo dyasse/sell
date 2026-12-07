@@ -1,4 +1,5 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { takeaways } from '../content/article-takeaways.mjs';
 import { join } from 'node:path';
 import {
   SITE_URL,
@@ -177,6 +178,7 @@ function articleCard(article, relative = '.') {
 
 function renderArticle(article) {
   const isPillar = article.qualityTier === 'pillar';
+  if (isPillar && !takeaways[article.slug]) throw new Error(`Missing editorial takeaway for ${article.slug}`);
   const category = categoryFor(article.category);
   const guide = categoryGuides[article.category];
   const canonical = `${SITE_URL}/library/${article.slug}.html`;
@@ -318,7 +320,7 @@ function renderArticle(article) {
       <section class="article-summary" id="summary" aria-labelledby="summaryTitle">
         <span>الخلاصة في دقيقة</span>
         <h2 id="summaryTitle">ماذا ستخرج به؟</h2>
-        <ul>${article.sections.map(([heading]) => `<li>${escapeHtml(heading)}</li>`).join('')}</ul>
+        <p>${escapeHtml(article.description)} ${escapeHtml(takeaways[article.slug] || '')}</p>
       </section>
       <section class="quran-reference-box" aria-labelledby="quranRefs">
         <h2 id="quranRefs">مواضع القصة أو الموضوع في القرآن</h2>
@@ -614,7 +616,7 @@ function renderEditorialTeam() {
     </section>
     <section class="review-pipeline" aria-labelledby="pipelineTitle">
       <span class="knowledge-eyebrow">مسار النشر</span>
-      <h2 id="pipelineTitle">خمس بوابات قبل الفهرسة</h2>
+      <h2 id="pipelineTitle">كيف نعدّ المقالة؟</h2>
       <ol>
         <li><strong>تحديد السؤال:</strong><span>موضوع واحد ونية تعليمية واضحة، لا عنوان مصنوع لجلب النقرات.</span></li>
         <li><strong>خريطة المصادر:</strong><span>مواضع القرآن أولاً، ثم تفسير أو حديث أو مرجع مؤسسي بحسب الادعاء.</span></li>
@@ -648,9 +650,9 @@ function renderCorrections() {
 <body class="knowledge-page">
   ${nav('.', 'sources')}
   <main class="knowledge-shell methodology-shell">
-    <header class="collection-hero"><span class="knowledge-eyebrow">الثقة تقبل التصحيح</span><h1>سجل التصحيحات والتحديثات</h1><p>نعلن هنا التغييرات التي تمس معنى المادة أو مصدرها أو مستوى مراجعتها. تصحيح الإملاء والتنسيق لا يُسجل كتغيير جوهري.</p><div class="collection-count">آخر تحديث: ${formatDate(REVIEW_DATE)}</div></header>
+    <header class="collection-hero"><span class="knowledge-eyebrow">الثقة تقبل التصحيح</span><h1>سجل التصحيحات والتحديثات</h1><p>نعلن هنا التغييرات التي تمس معنى المادة أو مصدرها أو مستوى مراجعتها. تصحيح الإملاء والتنسيق لا يُسجل كتغيير جوهري.</p><div class="collection-count">${indexableArticles.length} مقالاً معمّقاً في الموسوعة</div></header>
     <section class="review-pipeline" aria-labelledby="changeLogTitle"><h2 id="changeLogTitle">آخر التغييرات المنهجية</h2><ol>
-      <li><strong>${formatDate(REVIEW_DATE)}</strong><span>توسيع الموسوعة إلى ${indexableArticles.length} مقالاً معمقاً، وإضافة قسم شرح الحديث مع روابط التخريج.</span></li>
+      <li><strong>${formatDate(REVIEW_DATE)}</strong><span>إضافة قسم شرح الحديث مع روابط التخريج.</span></li>
       <li><strong>${formatDate(REVIEW_DATE)}</strong><span>إضافة روابط مباشرة لكل موضع قرآني إلى التفسير الميسر وتفسير السعدي، وتقسيم خريطة الموقع حسب نوع الصفحة.</span></li>
       <li><strong>27 أغسطس 2026</strong><span>إطلاق سياسة التحرير وصفحة فريق نور ومنهجية التوثيق وقناة الإبلاغ عن الخطأ.</span></li>
     </ol></section>
@@ -670,7 +672,7 @@ function renderHtmlSitemap() {
   })}
 <body class="knowledge-page">
   ${nav('.', 'library')}
-  <main class="knowledge-shell methodology-shell"><header class="collection-hero"><span class="knowledge-eyebrow">وصول واضح بلا صفحات يتيمة</span><h1>خريطة موقع نور</h1><p>تصفّح صفحات نور وأبواب الموسوعة ومقالاتها.</p></header>
+  <main class="knowledge-shell methodology-shell"><header class="collection-hero"><span class="knowledge-eyebrow">دليل الصفحات والأقسام</span><h1>خريطة موقع نور</h1><p>تصفّح صفحات نور وأبواب الموسوعة ومقالاتها.</p><div class="collection-count">${indexableArticles.length} مقالاً معمّقاً في الموسوعة</div></header>
     <section class="methodology-grid"><article><h2>الأقسام الرئيسية</h2><ul><li><a href="./">الرئيسية</a></li><li><a href="quran.html">القرآن الكريم</a></li><li><a href="adhkar.html">الأذكار</a></li><li><a href="duas.html">الأدعية</a></li><li><a href="salat.html">مواقيت الصلاة</a></li><li><a href="articles.html">الموسوعة</a></li><li><a href="app.html">تطبيق Android</a></li></ul></article>
     <article><h2>الثقة والسياسات</h2><ul><li><a href="about.html">من نحن</a></li><li><a href="authors/editorial-team.html">فريق التحرير</a></li><li><a href="sources.html">المراجع والمنهجية</a></li><li><a href="editorial-policy.html">سياسة التحرير</a></li><li><a href="corrections.html">سجل التصحيحات</a></li><li><a href="privacy-policy.html">الخصوصية</a></li></ul></article></section>
     ${categories.map((category) => `<section class="reference-directory"><h2><a href="library/${category.slug}.html">${escapeHtml(category.name)}</a></h2><div>${indexableArticles.filter((article) => article.category === category.slug).map((article) => `<article><h3><a href="library/${article.slug}.html">${escapeHtml(article.title)}</a></h3><p>${escapeHtml(article.description)}</p></article>`).join('')}</div></section>`).join('')}
@@ -733,7 +735,7 @@ export async function generateLibrary(outDir) {
   ]);
 
   await Promise.all([
-    ...indexableArticles.map((article) => writeFile(join(libraryDir, `${article.slug}.html`), renderArticle(article))),
+    ...articles.map((article) => writeFile(join(libraryDir, `${article.slug}.html`), renderArticle(article))),
     ...categories.map((category) => writeFile(join(libraryDir, `${category.slug}.html`), renderCategory(category))),
     writeFile(join(outDir, 'articles.html'), renderIndex()),
     writeFile(join(outDir, 'sources.html'), renderSources()),
