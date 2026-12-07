@@ -107,7 +107,7 @@ for (const article of pillarArticles) {
   if (!encyclopediaSitemap.includes(`/library/${article.slug}.html`)) failures.push(`sitemap: missing pillar ${article.slug}`);
 }
 for (const article of briefArticles) {
-  if (encyclopediaSitemap.includes(`/library/${article.slug}.html`) || await exists(join(dist, 'library', `${article.slug}.html`))) failures.push(`draft leaked into build: ${article.slug}`);
+  if (encyclopediaSitemap.includes(`/library/${article.slug}.html`) || !await exists(join(dist, 'library', `${article.slug}.html`))) failures.push(`legacy brief missing or listed in sitemap: ${article.slug}`);
 }
 for (const required of ['corrections.html', 'sitemap.html', 'feed.xml', '404.html']) {
   if (!await exists(join(dist, required))) failures.push(`missing generated trust/discovery file: ${required}`);

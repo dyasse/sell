@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promi
 import { basename, dirname, extname, join, relative } from 'node:path';
 import { generateLibrary } from './generate-library.mjs';
 import { enhanceStaticSeo } from './enhance-static-seo.mjs';
+import { applyWebsiteShell } from './website-shell.mjs';
 
 const rootDir = process.cwd();
 const outDir = join(rootDir, 'dist');
@@ -198,6 +199,7 @@ await copyWebAssets(rootDir, outDir);
 if (!isAndroidBuild) {
   await generateLibrary(outDir);
   await enhanceStaticSeo(outDir);
+  await applyWebsiteShell(outDir);
 }
 await injectPlaceholders(outDir);
 await stripWebAdsFromAndroid(outDir);
