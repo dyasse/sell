@@ -333,6 +333,6 @@ html[data-theme="dark"] .prayer-hero .notification-status {
   background: var(--night-control); color: var(--night-text);
   border-color: var(--night-edge);
 }
-html[data-theme="dark"] .contact-form label span { color: #ffb9aa; }
+html[data-theme="dark"] .contact-form label span[aria-hidden="true"] { color: #ffb9aa !important; }
 html[data-theme="dark"] .premium-manifesto .seo-hero-content h2 { color: var(--night-text); }
 html[data-theme="dark"] .premium-manifesto .seo-hero-content p { color: var(--night-muted); }
