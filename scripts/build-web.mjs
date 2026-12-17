@@ -5,6 +5,7 @@ import { enhanceStaticSeo } from './enhance-static-seo.mjs';
 import { applyWebsiteShell } from './website-shell.mjs';
 import { enhanceWebPrivacy } from './enhance-web-privacy.mjs';
 import { enhanceDevotions } from './enhance-devotions.mjs';
+import { enhanceWebRecitation } from './enhance-web-recitation.mjs';
 
 const rootDir = process.cwd();
 const outDir = join(rootDir, 'dist');
@@ -204,6 +205,7 @@ if (!isAndroidBuild) {
   await enhanceWebPrivacy(outDir);
   await enhanceDevotions(outDir);
   await applyWebsiteShell(outDir);
+  await enhanceWebRecitation(outDir);
 }
 await injectPlaceholders(outDir);
 await stripWebAdsFromAndroid(outDir);
