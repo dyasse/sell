@@ -323,3 +323,16 @@ html[data-theme="dark"] :is([data-ga-allow], [data-ga-reject]):disabled {
 html[data-theme="dark"] :where(a, button, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--night-gold); outline-offset: 3px;
 }
+
+/* Keep dynamic help and modal body copy readable as well as their headings. */
+html[data-theme="dark"] #tafsirModal :is(#tBody, #tFootnotes, .modal-body small, .modal-close) {
+  color: var(--night-text);
+}
+html[data-theme="dark"] #tafsirModal .modal-close { background: var(--night-control); }
+html[data-theme="dark"] .prayer-hero .notification-status {
+  background: var(--night-control); color: var(--night-text);
+  border-color: var(--night-edge);
+}
+html[data-theme="dark"] .contact-form label span { color: #ffb9aa; }
+html[data-theme="dark"] .premium-manifesto .seo-hero-content h2 { color: var(--night-text); }
+html[data-theme="dark"] .premium-manifesto .seo-hero-content p { color: var(--night-muted); }

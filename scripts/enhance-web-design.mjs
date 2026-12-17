@@ -4,7 +4,7 @@ import { htmlFiles } from './website-shell.mjs';
 
 export async function enhanceWebDesign(outDir) {
   const assetName = 'nour-atelier-v1.css';
-  const assetVersion = '?v=2';
+  const assetVersion = '?v=3';
   const css = await readFile(new URL('./nour-atelier.css', import.meta.url), 'utf8');
   await writeFile(join(outDir, assetName), css);
   for (const file of await htmlFiles(outDir)) {
@@ -40,6 +40,6 @@ export async function enhanceWebDesign(outDir) {
     throw new Error('Nour worker shell markup changed');
   }
   // Cache the stylesheet alongside the previous offline shell; do not alter request policy.
-  await writeFile(sw, worker.replace('"nour-v10"', '"nour-v12"')
+  await writeFile(sw, worker.replace('"nour-v10"', '"nour-v13"')
     .replace('"./styles.css",', '"./styles.css",\n  "./' + assetName + assetVersion + '",'));
 }
