@@ -6,6 +6,7 @@ import { applyWebsiteShell } from './website-shell.mjs';
 import { enhanceWebPrivacy } from './enhance-web-privacy.mjs';
 import { enhanceDevotions } from './enhance-devotions.mjs';
 import { enhanceWebRecitation } from './enhance-web-recitation.mjs';
+import { enhancePriorityEditorial } from './enhance-priority-editorial.mjs';
 
 const rootDir = process.cwd();
 const outDir = join(rootDir, 'dist');
@@ -206,6 +207,7 @@ if (!isAndroidBuild) {
   await enhanceDevotions(outDir);
   await applyWebsiteShell(outDir);
   await enhanceWebRecitation(outDir);
+  await enhancePriorityEditorial(outDir);
 }
 await injectPlaceholders(outDir);
 await stripWebAdsFromAndroid(outDir);
