@@ -1,0 +1,248 @@
+/* Nour web edition. Shared presentation only; no runtime or editorial dependencies. */
+:root {
+  --atelier-paper: #f7f4eb;
+  --atelier-white: #fffef9;
+  --atelier-ink: #162b23;
+  --atelier-muted: #4c6056;
+  --atelier-line: #ded9c9;
+  --atelier-forest: #123a2e;
+  --atelier-gold: #d9b877;
+  --atelier-brass: #745322;
+  --atelier-radius: 19px;
+  --atelier-shadow: 0 12px 34px #2d382212;
+  --atelier-heading: Amiri, Georgia, "Times New Roman", serif;
+  --primary: #23634d;
+  --primary-dark: #174838;
+  --primary-soft: #e9f1e9;
+  --surface: var(--atelier-white);
+  --surface-2: #f4f3eb;
+  --text: var(--atelier-ink);
+  --muted: var(--atelier-muted);
+  --border: var(--atelier-line);
+  --knowledge-line: var(--atelier-line);
+  --knowledge-ink: var(--atelier-ink);
+  --knowledge-sand: #f4eedf;
+}
+body, body.knowledge-page, body.spiritual-page {
+  background: radial-gradient(ellipse at 89% 0%, #f0e9d7 0, transparent 38rem), var(--atelier-paper);
+}
+[data-theme="dark"] {
+  --atelier-paper: #101b16;
+  --atelier-white: #18261f;
+  --atelier-ink: #eff5ee;
+  --atelier-muted: #b9c9c0;
+  --atelier-line: #3a4a40;
+  --atelier-brass: #e5c88f;
+  --surface: var(--atelier-white);
+  --surface-2: #1f3026;
+  --text: var(--atelier-ink);
+  --muted: var(--atelier-muted);
+  --border: var(--atelier-line);
+}
+[data-theme="dark"] body.knowledge-page,
+[data-theme="dark"] body.spiritual-page { background: var(--atelier-paper); }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--atelier-brass);
+  outline-offset: 3px;
+}
+.site-primary-nav {
+  gap: 4px 8px; margin: 12px auto 0; min-height: 55px;
+  padding: 5px 10px; border-radius: 15px; box-shadow: 0 3px 14px #263f2309;
+  background: var(--atelier-white); border: 1px solid var(--atelier-line);
+}
+.site-primary-nav a {
+  min-height: 42px; display: inline-flex; align-items: center; flex: 0 0 auto;
+  color: var(--atelier-ink); padding: 7px 12px; border-radius: 9px;
+}
+.site-primary-nav a[aria-current="page"], .site-primary-nav a:hover {
+  background: #e7ede1; color: #184635;
+}
+[data-theme="dark"] .site-primary-nav a[aria-current="page"],
+[data-theme="dark"] .site-primary-nav a:hover { background: #304c40; color: #f4e3bf; }
+.navbar {
+  border-bottom-color: var(--atelier-line); box-shadow: none;
+  padding-block: 8px; background: var(--atelier-white);
+}
+.navbar .nav-actions { gap: 8px; }
+.atelier-masthead {
+  display: grid; gap: 8px; width: min(1120px, calc(100% - 32px));
+  margin: 14px auto 0; align-items: center;
+}
+.atelier-masthead .navbar {
+  position: static; z-index: auto; padding: 0; gap: 8px;
+  justify-content: start; background: transparent; border: 0; backdrop-filter: none;
+}
+.atelier-masthead .premium-brand {
+  margin-inline-end: auto; padding: 1px 4px; border: 0; border-radius: 0;
+  box-shadow: none; background: transparent; gap: 10px;
+}
+.atelier-masthead .brand-title { color: var(--atelier-ink); font: 700 32px/1.1 var(--atelier-heading); }
+.atelier-brand-mark {
+  display: grid; place-items: center; width: 32px; height: 32px;
+  border-radius: 8px; color: #e7c886; background: #183d30;
+}
+.atelier-brand-mark::before {
+  content: ""; width: 13px; height: 13px; border: 1px solid; transform: rotate(45deg);
+  box-shadow: 0 0 0 3px #d9b8772b, inset 0 0 0 3px #d9b8772b;
+}
+.atelier-masthead .site-primary-nav { width: 100%; margin: 0; }
+@media (min-width: 860px) {
+  .atelier-masthead {
+    grid-template-columns: auto minmax(0, 1fr);
+    border: 1px solid var(--atelier-line); border-radius: 17px;
+    padding: 4px 12px; background: var(--atelier-white); gap: 15px;
+  }
+  .atelier-masthead .navbar { padding: 2px 4px; }
+  .atelier-masthead .premium-brand { margin-inline-end: 12px; }
+  .atelier-masthead .site-primary-nav { justify-content: end; padding-inline: 0; border: 0; box-shadow: none; }
+}
+.atelier-masthead + .page-shell { margin-block-start: 18px; }
+.spiritual-home-hero {
+  min-height: 0; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+  gap: clamp(24px, 5vw, 66px); align-items: center; text-align: start;
+  padding: clamp(26px, 5.3vw, 72px); border-radius: 25px;
+  isolation: isolate; background: linear-gradient(135deg, #0d2b22, #194939);
+  border: 1px solid #47614a; box-shadow: 0 18px 44px #1d332028;
+}
+.spiritual-home-hero::before, .spiritual-home-hero::after { display: none; }
+.atelier-hero-copy { min-width: 0; }
+.spiritual-home-hero .hero-badge {
+  display: inline-flex; gap: 8px; max-width: 100%; margin: 0 0 16px;
+  padding: 0; border: 0; border-radius: 0; background: none;
+  color: #edcf95; font-weight: 700; font-size: .88rem;
+}
+.spiritual-home-hero h1 {
+  font: 700 clamp(63px, 8.3vw, 120px)/1.08 var(--atelier-heading);
+  margin: 0 0 4px; text-shadow: none; color: #fffbec;
+}
+.spiritual-home-hero .atelier-hero-copy > p {
+  color: #e5ebe0; max-width: 39ch; font-size: clamp(1rem, 1.8vw, 1.17rem);
+  line-height: 1.95; margin: 0;
+}
+.spiritual-home-hero .premium-hero-actions { justify-content: start; gap: 9px; margin-top: 20px; }
+.premium-hero-actions .premium-cta { display: inline-flex; gap: 8px; align-items: center; justify-content: center; border-radius: 10px; font-size: .9rem; padding: 10px 14px; min-height: 44px; }
+.premium-hero-actions .premium-cta.primary { background: #e5c786; color: #1a3326; box-shadow: none; }
+/* Quran is the main action; leave both existing destinations and labels untouched. */
+.spiritual-home-hero .premium-cta.secondary { background: #e5c786; color: #1a3326; border-color: #e5c786; }
+.spiritual-home-hero .premium-cta.primary { background: transparent; color: #fffaf0; border: 1px solid #d9b87780; }
+.spiritual-home-hero .premium-cta:focus-visible { outline-color: #ffdf9d; }
+.spiritual-home-hero .hero-cta { justify-content: start; margin-top: 0; }
+.spiritual-home-hero .install-app-btn:not(.hidden) { margin-top: 12px; }
+.spiritual-home-hero .home-hero-verse {
+  align-self: stretch; min-width: 0; min-height: 230px; margin: 0;
+  position: relative; isolation: isolate; display: flex; flex-direction: column; flex-wrap: nowrap;
+  gap: 8px; align-items: center; justify-content: center; text-align: center;
+  padding: 24px 20px; border: 1px solid #d9b8777a; border-radius: 52% 52% 12px 12px / 38% 38% 12px 12px;
+  background: radial-gradient(ellipse at 50% 10%, #d9b87725, transparent 75%), #153629;
+}
+.home-hero-verse::before { content: ""; position: absolute; inset: 8px; border: 1px solid #d9b8773a; border-radius: inherit; pointer-events: none; }
+.home-hero-verse::after { content: ""; width: 10px; height: 10px; border: 1px solid #e5c786; transform: rotate(45deg); order: -1; margin-block-end: 8px; }
+.spiritual-home-hero .home-hero-verse span { color: #fff3d6; font-size: clamp(1.6rem, 3vw, 2.5rem); line-height: 1.65; }
+.spiritual-home-hero .home-hero-verse a { color: #f0d197; padding: 5px; text-decoration: underline; text-underline-offset: 4px; }
+.page-shell > :is(.continue-card, .apps-grid, .publisher-content, .home-spiritual-paths, .trust-strip, .seo-hero) { width: 100%; }
+.page-shell > .continue-card { margin-block: 17px 0; }
+.page-shell > .apps-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 10px; margin-block: 15px 25px; }
+.page-shell .app-card { min-width: 0; min-height: 0; padding: 14px 10px; border: 1px solid var(--atelier-line); border-radius: 15px; background: var(--atelier-white); box-shadow: none; color: var(--atelier-ink); gap: 4px; }
+.page-shell .app-card:hover { border-color: #907440; box-shadow: var(--atelier-shadow); }
+.page-shell .app-card .app-icon-wrap { display: grid; place-items: center; border-radius: 11px; color: #285b47; background: #eaf0e6; width: 42px; height: 42px; font-size: 1rem; margin-bottom: 5px; box-shadow: none; }
+.page-shell .app-card h3 { color: var(--atelier-ink); font-size: .99rem; }
+.page-shell .app-card p { color: var(--atelier-muted); font-size: .78rem; }
+.publisher-content, .home-spiritual-paths, .hero-card, .surah-card, .status-box {
+  border-radius: var(--atelier-radius); border-color: var(--atelier-line); box-shadow: var(--atelier-shadow);
+}
+.home-spiritual-paths, .publisher-content { background: var(--atelier-white); }
+:is(.home-paths-heading, .section-heading, .library-catalog, .publisher-content) h2 {
+  font-family: var(--atelier-heading); font-size: clamp(1.7rem, 3vw, 2.5rem); line-height: 1.3;
+}
+.home-category-links { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.home-category-links a { color: var(--atelier-ink); background: var(--surface-2); border-color: var(--atelier-line); }
+.home-category-links span { color: var(--atelier-muted); }
+.section-cta a, .all-paths-link { text-underline-offset: 4px; text-decoration: underline; }
+.library-mega-hero, .collection-hero, .knowledge-article__header {
+  background: linear-gradient(145deg, #fffdf5, #eee8d6);
+  border-color: var(--atelier-line); border-radius: 21px; box-shadow: var(--atelier-shadow);
+}
+.library-mega-hero::after, .collection-hero::after { color: #ac853322; }
+[data-theme="dark"] :is(.library-mega-hero, .collection-hero, .knowledge-article__header) { background: #23342a; }
+[data-theme="dark"] :is(.library-mega-hero p, .collection-hero > p, .knowledge-deck, .knowledge-card p, .category-door-grid p, .article-toc a) { color: var(--atelier-muted); }
+[data-theme="dark"] :is(.library-mega-hero, .collection-hero, .knowledge-article, .category-door-grid, .knowledge-grid) {
+  --knowledge-green: #add3bb;
+  --knowledge-green-dark: #dbe4cb;
+  --knowledge-sand: #2d382a;
+  --knowledge-mint: #22392d;
+}
+[data-theme="dark"] :is(.knowledge-card, .category-door-grid > a, .library-metrics div, .article-toc, .article-summary, .article-sources, .related-grid > a) {
+  background: var(--atelier-white);
+}
+[data-theme="dark"] .library-metrics dd { color: var(--atelier-muted); }
+.knowledge-article__header { padding: clamp(21px, 5vw, 48px); }
+.knowledge-article__header h1 { font-size: clamp(2rem, 5vw, 3.8rem); }
+.knowledge-article__body { max-inline-size: 70ch; margin-inline: auto; }
+.category-door-grid > a, .knowledge-card, .article-preview-card, .related-grid > a {
+  border-color: var(--atelier-line); border-radius: 16px; box-shadow: 0 4px 13px #263f230a;
+}
+.category-door-grid > a:hover, .knowledge-card:focus-within { border-color: #997641; }
+.knowledge-card a, .knowledge-article__body a, .article-sources li a { text-underline-offset: 4px; }
+.knowledge-article__body a, .article-sources li a, .quran-reference-box a { text-decoration: underline; }
+body:has(#quranContainer) .hero-card, body:has(#quranArea) .container > .hero-card {
+  background: var(--surface-2); box-shadow: none;
+}
+body:has(#quranContainer) .hero-card h1, #surahTitle {
+  font-family: var(--atelier-heading); font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.3;
+}
+body:has(#quranContainer) .hero-card p { color: var(--atelier-muted) !important; }
+:is(#surahSearch, #librarySearch) { border-color: var(--atelier-line); min-height: 48px; }
+#tafsirModal .modal-content {
+  background: var(--atelier-white); color: var(--atelier-ink); border: 1px solid var(--atelier-line);
+  border-radius: 17px; max-height: 88dvh; overflow: auto;
+}
+#tafsirModal :is(.modal-title, .modal-body) { color: var(--atelier-ink); }
+#tafsirModal #tBody { line-height: 2.05; }
+#tafsirModal small a { text-decoration: underline; text-underline-offset: 3px; }
+.bottom-meta-nav {
+  border-color: var(--atelier-line); background: var(--atelier-white); border-radius: 16px;
+  padding: 16px 12px; box-shadow: none;
+}
+.bottom-meta-nav a { color: var(--atelier-ink); min-height: 38px; display: inline-flex; align-items: center; }
+@media (max-width: 760px) {
+  .site-primary-nav { scrollbar-width: thin; scrollbar-color: #bda87d transparent; }
+  .spiritual-home-hero { grid-template-columns: 1fr; padding: clamp(17px,5vw,32px); gap: 18px; }
+  .spiritual-home-hero .home-hero-verse { min-height: 0; padding: 17px 9px 8px; border-radius: 14px; }
+  .home-hero-verse::after { width: 6px; height: 6px; margin-block-end: 0; }
+  .page-shell > .apps-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .home-category-links { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 410px) {
+  .page-shell > .apps-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .spiritual-home-hero .premium-hero-actions { flex-direction: column; align-items: stretch; }
+  .site-primary-nav a { padding-inline: 9px; }
+  .home-category-links a { min-width: 0; padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :is(.premium-cta, .app-card, .home-category-links a, .category-door-grid > a, .knowledge-card) { transition: none; }
+}
+
+/* The original editorial sheets use explicit light surfaces; pair overrides
+   with their text tokens so saved night mode remains readable. */
+[data-theme="dark"] :is(#librarySearch, #surahSearch) {
+  background: var(--atelier-white); color: var(--atelier-ink);
+}
+[data-theme="dark"] :is(#librarySearch, #surahSearch)::placeholder { color: var(--atelier-muted); }
+[data-theme="dark"] :is(.quran-reference-box li, .hadith-reference-box blockquote, .article-faq details) {
+  background: var(--atelier-white); color: var(--atelier-ink);
+}
+[data-theme="dark"] :is(.verse-source-links a, .article-sources li, .hadith-reference-box, .source-boundary, .correction-inline) {
+  background: #283a2e;
+}
+[data-theme="dark"] :is(.quran-reference-box a, .quran-reference-box li, .hadith-reference-box dt, .article-sources li a) {
+  color: #dcebcf;
+}
+[data-theme="dark"] :is(.source-boundary p, .correction-inline p, .article-faq details p, .article-sources li span, .article-sources li small) {
+  color: var(--atelier-muted);
+}
+[data-theme="dark"] :is(.collection-count, .methodology-grid article, .editorial-profile article, .review-pipeline li, .briefs-catalog .knowledge-card) {
+  background: var(--atelier-white);
+}
+[data-theme="dark"] :is(.practice-plan, .editorial-callout, .correction-box) { background: #264839; }
+[data-theme="dark"] :is(.knowledge-article__body p, .article-sources > p, .methodology-grid p, .reference-directory p, .reference-directory span, .editorial-profile p, .review-pipeline li span) { color: var(--atelier-muted); }
