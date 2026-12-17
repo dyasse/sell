@@ -1,5 +1,6 @@
 import { enhanceArticles } from './pillar-data.mjs';
 import { ramadanArticles, ramadanSources } from './ramadan.mjs';
+import { applyPhase2Citations, phase2Sources } from './phase2-citations.mjs';
 
 export const SITE_URL = 'https://nour-quran.com';
 export const PUBLISH_DATE = '2026-07-30';
@@ -7,6 +8,7 @@ export const REVIEW_DATE = '2026-11-10';
 
 export const sources = {
   ...ramadanSources,
+  ...phase2Sources,
   bukhariRevelation: { name: 'صحيح البخاري، حديث 3', detail: 'بدء الوحي والرجوع إلى خديجة ولقاء ورقة.', url: 'https://sunnah.com/bukhari:3' },
   bukhariHijrah: { name: 'صحيح البخاري، حديث 3905', detail: 'خبر عائشة عن الهجرة وإعداد الرحلة.', url: 'https://sunnah.com/bukhari:3905' },
   bukhariHudaybiyyah: { name: 'صحيح البخاري، الحديثان 2731 و2732', detail: 'رواية المسور ومروان في الحديبية وبنود الصلح.', url: 'https://sunnah.com/bukhari:2731' },
@@ -596,7 +598,7 @@ export const articles = [...enhanceArticles(baseArticles).map((article) => {
     ? ['الأعراف 85–93', 'هود 84–95', 'الشعراء 176–191']
     : article.quranRefs;
   return { ...article, quranRefs, sections, reviewedAt: '2026-11-30', qualityTier: 'pillar' };
-}), ...ramadanArticles];
+}), ...ramadanArticles].map(applyPhase2Citations);
 
 export function categoryFor(slug) {
   return categories.find((category) => category.slug === slug);
