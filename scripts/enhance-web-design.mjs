@@ -20,6 +20,8 @@ export async function enhanceWebDesign(outDir) {
       const actions = /(<a class="premium-cta primary"[^>]*>[\s\S]*?<\/a>)\s*(<a class="premium-cta secondary"[^>]*>[\s\S]*?<\/a>)/;
       if (!actions.test(html)) throw new Error('Nour home action markup changed');
       html = html.replace(actions, '$2\n        $1');
+      // Amiri's oversized vowel mark bleeds into the overline at hero scale.
+      html = html.replace('<h1>نُور</h1>', '<h1>نور</h1>');
       const topbar = /(<nav class="navbar" aria-label="شريط التطبيق">[\s\S]*?<\/nav>)\s*(<nav class="site-primary-nav"[\s\S]*?<\/nav>)/;
       if (!topbar.test(html)) throw new Error('Nour home navigation markup changed');
       html = html.replace(topbar, '<header class="atelier-masthead">$1\n  $2</header>');

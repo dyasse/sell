@@ -23,6 +23,7 @@ test('web theme is local, keeps named home entry points, and does not mutate nes
   for (const id of ['installAppBtn','resumeLink','openSettingsBtn','authModal']) {
     assert.equal(home.split('id="' + id + '"').length,2,id);
   }
+  assert.match(home, /<h1>نور<\/h1>/);
   const links = source => Array.from(source.matchAll(/href="([^"]*)"/g),m=>m[1]).filter(h=>!h.endsWith('nour-atelier-v1.css?v=1')).sort();
   assert.deepEqual(links(home),links(original));
   assert.ok(home.indexOf('id="bookmarkSection"') < home.indexOf('class="apps-grid"'));
