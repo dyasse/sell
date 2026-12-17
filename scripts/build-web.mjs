@@ -11,6 +11,7 @@ import { enhanceWebAnalytics } from './enhance-web-analytics.mjs';
 
 import { enhanceWebReaderRights } from './enhance-web-reader-rights.mjs';
 import { enhanceWebDesign } from './enhance-web-design.mjs';
+import { enhanceWebTheme } from './enhance-web-theme.mjs';
 
 const rootDir = process.cwd();
 const outDir = join(rootDir, 'dist');
@@ -215,6 +216,7 @@ if (!isAndroidBuild) {
   await enhanceWebAnalytics(outDir);
   await enhanceWebReaderRights(outDir);
   await enhanceWebDesign(outDir);
+  await enhanceWebTheme(outDir);
 }
 await injectPlaceholders(outDir);
 await stripWebAdsFromAndroid(outDir);
