@@ -15,9 +15,6 @@ const jsonLd = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 const ADSENSE_CLIENT = 'ca-pub-2350255696934759';
 const ADSENSE_SCRIPT = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
 const MONETIZABLE_CORE_PAGES = new Set([
-  'index.html',
-  'articles.html',
-  'journey.html',
   'guide-dua-etiquette.html',
   'guide-adhkar-meaning.html',
   'guide-contemplating-creation.html',

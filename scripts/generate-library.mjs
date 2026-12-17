@@ -103,7 +103,7 @@ const formatDate = (date) => new Intl.DateTimeFormat('ar-MA', {
 
 const jsonLd = (data) => JSON.stringify(data).replaceAll('<', '\\u003c');
 
-function head({ title, description, canonical, relative = '..', type = 'website', schema = [], indexable = true, ads = true }) {
+function head({ title, description, canonical, relative = '..', type = 'website', schema = [], indexable = true, ads = true, verifyAdsense = ads }) {
   const schemaMarkup = schema.map((item) =>
     `<script type="application/ld+json">${jsonLd(item)}</script>`).join('\n  ');
 
@@ -125,7 +125,7 @@ function head({ title, description, canonical, relative = '..', type = 'website'
   <meta property="og:image" content="${SITE_URL}/assets/images/nour-logo.png" />
   <meta name="twitter:card" content="summary" />
   <meta name="theme-color" content="#1f6f50" />
-  ${ads ? '<meta name="google-adsense-account" content="ca-pub-2350255696934759" />' : ''}
+  ${verifyAdsense ? '<meta name="google-adsense-account" content="ca-pub-2350255696934759" />' : ''}
   <link rel="icon" href="${relative}/assets/favicon.png" />
   <link rel="alternate" type="application/rss+xml" title="موسوعة نور" href="${SITE_URL}/feed.xml" />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -402,6 +402,8 @@ function renderCategory(category) {
     title: `${category.name} | مكتبة نور`,
     description: category.description,
     canonical,
+    ads: false,
+    verifyAdsense: true,
     schema: [schema]
   })}
 <body class="knowledge-page">

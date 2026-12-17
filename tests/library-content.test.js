@@ -165,8 +165,22 @@ test('website build connects AdSense only to approved editorial surfaces', async
 
   const accountMeta = /name="google-adsense-account" content="ca-pub-2350255696934759"/;
   const adsenseScript = /pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-2350255696934759/;
-  const monetized = ['index.html', 'articles.html', 'journey.html', 'guide-daily-quran.html'];
+  const { articles, categories } = await import('../content/library-data.mjs');
+  const monetized = [
+    'guide-dua-etiquette.html',
+    'guide-adhkar-meaning.html',
+    'guide-contemplating-creation.html',
+    'guide-gratitude.html',
+    'guide-daily-quran.html',
+    'guide-prayer-times.html',
+    'guide-privacy-offline.html',
+    ...articles.filter(({ qualityTier }) => qualityTier === 'pillar').map(({ slug }) => `library/${slug}.html`)
+  ];
   const protectedPages = [
+    'index.html',
+    'articles.html',
+    'journey.html',
+    ...categories.map(({ slug }) => `library/${slug}.html`),
     'quran.html',
     'adhkar.html',
     'duas.html',
@@ -186,6 +200,15 @@ test('website build connects AdSense only to approved editorial surfaces', async
     assert.match(html, accountMeta, `${file}: missing ownership meta`);
     assert.doesNotMatch(html, adsenseScript, `${file}: must remain ad-free`);
   }
+
+  const { readdir } = await import('node:fs/promises');
+  const dist = join(rootDir, 'dist');
+  const filesWithLoader = [];
+  for (const file of (await readdir(dist, { recursive: true })).filter((entry) => entry.endsWith('.html'))) {
+    const html = await readFile(join(dist, file), 'utf8');
+    if (adsenseScript.test(html)) filesWithLoader.push(file.split(require('node:path').sep).join('/'));
+  }
+  assert.deepEqual(filesWithLoader.sort(), [...monetized].sort());
 
   assert.equal((await readFile(join(rootDir, 'dist', 'ads.txt'), 'utf8')).trim(),
     'google.com, pub-2350255696934759, DIRECT, f08c47fec0942fa0');
