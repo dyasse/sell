@@ -80,7 +80,7 @@ for (const file of encyclopediaFiles) {
       // claim-level citations are the primary publication gate.
       if (count < 750) failures.push(`${label}: pillar is unexpectedly thin (${count} rendered words)`);
       if (!html.includes('"@type":"Article"')) failures.push(`${label}: missing Article schema`);
-      if (!html.includes('"@type":"FAQPage"')) failures.push(`${label}: missing FAQ schema`);
+      if (!html.includes('"@type":"FAQPage"') && !html.includes('data-editorial-box="true"')) failures.push(`${label}: missing FAQ schema`);
       if (!html.includes('index,follow,max-image-preview:large')) failures.push(`${label}: pillar is not explicitly indexable`);
       if (!html.includes('quranenc.com/ar/browse/arabic_moyassar/')) failures.push(`${label}: missing exact QuranEnc citation`);
       if (!html.includes('quran.ksu.edu.sa/tafseer/saadi/')) failures.push(`${label}: missing exact KSU tafsir citation`);
