@@ -84,7 +84,7 @@ test('website build generates discoverable pages, structured data, and a complet
   for (const {slug, sections, sourceKeys} of ramadan) {
     assert.ok(ramadanHub.includes(`href="../library/${slug}.html"`));
     assert.ok(encyclopediaSitemap.includes(`/library/${slug}.html`));
-    assert.ok(sections.every(([, , citation]) => /^\d+\/\d+(?:-\d+)?$/.test(citation) || sourceKeys.includes(citation)));
+    assert.ok(sections.every(([, , citation]) => (!citation && slug === 'ramadan-duas') || /^\d+\/\d+(?:-\d+)?$/.test(citation) || sourceKeys.includes(citation)));
   }
   const ramadanDuas = await readFile(join(rootDir, 'dist', 'library', 'ramadan-duas.html'), 'utf8');
   assert.ok(ramadanDuas.includes('https://sunnah.com/ibnmajah:3850'));
@@ -98,7 +98,23 @@ test('website build generates discoverable pages, structured data, and a complet
   assert.match(sample, /اقرأ بعد ذلك/);
   assert.match(sample, /"@type":"FAQPage"/);
   assert.match(sample, /حالة المراجعة بشفافية/);
-  assert.match(sample, /class="inline-citation"/);
+  for (const article of articles) {
+    const html = await readFile(join(rootDir, 'dist', 'library', article.slug + '.html'), 'utf8');
+    const segments = [...html.matchAll(/<section id="section-(\d+)">([\s\S]*?)<\/section>/g)];
+    assert.equal(segments.length, article.sections.length, article.slug);
+    for (const [, number, section] of segments) {
+      const explicit = article.sections[Number(number) - 1][2];
+      assert.equal(section.includes('class="inline-citation"'), Boolean(explicit), article.slug + ':' + number);
+      if (!explicit) continue;
+      const href = section.match(/class="inline-citation" href="([^"]+)"/)[1];
+      if (/^\d+\/\d+(?:-\d+)?$/.test(explicit)) {
+        assert.equal(href, 'https://quran.com/' + explicit);
+      } else {
+        assert.equal(href, '#ref-' + explicit);
+        assert.ok(html.includes('id="ref-' + explicit + '"'));
+      }
+    }
+  }
   assert.match(sample, /فريق تحرير نور/);
   assert.match(index, /data-library-card/);
   assert.match(index, new RegExp(`${articles.filter((article) => article.qualityTier === 'pillar').length}.*مقالاً معمّقاً`, 's'));

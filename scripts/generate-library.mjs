@@ -334,11 +334,11 @@ function renderArticle(article) {
       </section>` : ''}
       <div class="knowledge-article__body">
         ${article.sections.map(([heading, paragraph, verse], index) => {
-          const cited = usedSources.find(({key}) => key === verse) || usedSources[index % usedSources.length];
+          const cited = verse ? usedSources.find(({key}) => key === verse) : null;
           const citation = verse && /^\d+\/\d+(?:-\d+)?$/.test(verse)
             ? `<a class="inline-citation" href="https://quran.com/${verse}" rel="noopener noreferrer external">الآيات (${verse.replace('/', ':')})</a>`
-            : `<a class="inline-citation" href="#ref-${cited.key}" aria-label="انظر المرجع ${cited.number}">[${cited.number}]</a>`;
-          return `<section id="section-${index + 1}"><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(paragraph)} ${citation}</p></section>`;
+            : cited ? `<a class="inline-citation" href="#ref-${cited.key}" aria-label="انظر المرجع ${cited.number}">[${cited.number}]</a>` : '';
+          return `<section id="section-${index + 1}"><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(paragraph)}${citation ? ' ' + citation : ''}</p></section>`;
         }).join('')}
         <section class="reading-method">
           <h2>كيف بُني هذا الفهم؟</h2>
