@@ -246,3 +246,80 @@ body:has(#quranContainer) .hero-card p { color: var(--atelier-muted) !important;
 }
 [data-theme="dark"] :is(.practice-plan, .editorial-callout, .correction-box) { background: #264839; }
 [data-theme="dark"] :is(.knowledge-article__body p, .article-sources > p, .methodology-grid p, .reference-directory p, .reference-directory span, .editorial-profile p, .review-pipeline li span) { color: var(--atelier-muted); }
+
+/* Night palette: legacy screens set foregrounds and surfaces separately.
+   Pair them here; do not turn the brand's dark green button fills into text tokens. */
+[data-theme="dark"] {
+  --night-text: #f1f5ef;
+  --night-muted: #c3d1c7;
+  --night-mint: #bfdfc9;
+  --night-gold: #ecd6a4;
+  --night-panel: #1b2b23;
+  --night-control: #283c30;
+  --night-active: #305441;
+  --night-edge: #58705f;
+  --text: var(--night-text);
+  --muted: var(--night-muted);
+}
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #101b16; color: var(--night-text); }
+
+html[data-theme="dark"] :is(
+  .hero-panel:not(.spiritual-home-hero), .adhkar-hero, .zekr-card, .dua-card, .support-hero,
+  .support-card-pro, .support-popup-card, .contact-form, .qibla-panel, .settings-drawer,
+  .meta-card, .auth-card, .recitation-source, .topbar .back-link,
+  .settings-group, .method-ribbon > div
+) {
+  background: var(--night-panel);
+  color: var(--night-text);
+  border-color: var(--night-edge);
+}
+html[data-theme="dark"] :is(.adhkar-hero, .hero-panel:not(.spiritual-home-hero), .support-hero, .qibla-header) :is(h1,h2,h3) { color: var(--night-text); }
+html[data-theme="dark"] :is(.hero-panel:not(.spiritual-home-hero) > p, .support-hero p, .adhkar-hero p,
+  .qibla-header p, .support-card-desc, .support-note, .wallet-network-note,
+  .recitation-source, .breadcrumbs, .knowledge-byline span, .knowledge-byline time, .knowledge-card__meta span) { color: var(--night-muted); }
+html[data-theme="dark"] :is(.section-heading > span, .article-kicker, .brand-title, .home-paths-heading > span,
+  .quiet-moment > div > span, .library-catalog .catalog-heading > div > span) { color: var(--night-gold); }
+html[data-theme="dark"] :is(.publisher-content a, .home-spiritual-paths .all-paths-link,
+  .article-body a, .recitation-source a, .breadcrumbs a, .article-body h2, .article-body h3,
+  .knowledge-byline a, .wallet-box, .qibla-status) { color: var(--night-mint); }
+html[data-theme="dark"] :is(.publisher-content a, .article-body a, .recitation-source a) { text-underline-offset: 3px; }
+
+html[data-theme="dark"] :is(
+  .adhkar-cats .cat-btn, .zekr-btn.secondary, .dua-btn.secondary, .support-btn.secondary,
+  .secondary-btn, .listen-btn, .share-app-btn, .settings-trigger, .settings-close-btn,
+  .count-badge, .surah-id, .surah-action-btn, .meta-pill, .hero-badge, .adhkar-badge,
+  .support-badge, .support-verse, .wallet-box, .knowledge-byline > span,
+  .knowledge-card__meta > span, .qibla-meta .meta-card,
+  .prayer-card, .contact-form-status
+) {
+  color: var(--night-text); background: var(--night-control); border-color: var(--night-edge);
+}
+html[data-theme="dark"] .adhkar-cats .cat-btn i { color: var(--night-mint); opacity: 1; }
+html[data-theme="dark"] :is(.adhkar-cats .cat-btn.active, .meta-pill.next-pill, .countdown-box, .zekr-card.done) {
+  background: var(--night-active); color: var(--night-text); border-color: #82a98c;
+}
+html[data-theme="dark"] .adhkar-cats .cat-btn.active i { color: var(--night-gold); }
+html[data-theme="dark"] .adhkar-cats .cat-btn.active { box-shadow: inset 0 0 0 1px #a0c4a7; }
+html[data-theme="dark"] .countdown-label { opacity: 1; }
+html[data-theme="dark"] :is(.surah-id,.count-badge,.ayah-num) { color: var(--night-gold); }
+html[data-theme="dark"] .spiritual-home-hero .hero-badge { background: transparent; color: var(--night-gold); }
+html[data-theme="dark"] :is(#surahSearch,#librarySearch,input:not([type="checkbox"]):not([type="radio"]),textarea,select) {
+  background-color: var(--night-panel); color: var(--night-text); border-color: var(--night-edge);
+}
+html[data-theme="dark"] :is(input,textarea)::placeholder { color: var(--night-muted); opacity: 1; }
+html[data-theme="dark"] :is(#quranArea > .text-center, #quranArea .ayah-text) { color: var(--night-text) !important; }
+/* These existing notes set their foreground inline. */
+html[data-theme="dark"] body:has(#quranArea) .hero-card p,
+html[data-theme="dark"] body:has(.prayer-hero) .page-shell > p,
+html[data-theme="dark"] body:has(.prayer-hero) .page-shell > p a { color: var(--night-muted) !important; }
+html[data-theme="dark"] :is(#tSource, #tafsirModal small a) { color: var(--night-mint); }
+html[data-theme="dark"] :is([data-ga-allow], [data-ga-reject]) {
+  background: var(--night-panel); color: var(--night-text); border: 1px solid var(--night-edge);
+}
+html[data-theme="dark"] :is([data-ga-allow], [data-ga-reject]):disabled {
+  color: var(--night-muted); opacity: 1; background: var(--night-control);
+}
+html[data-theme="dark"] :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--night-gold); outline-offset: 3px;
+}

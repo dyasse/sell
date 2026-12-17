@@ -18,20 +18,31 @@ test('web theme is local, keeps named home entry points, and does not mutate nes
   const { enhanceWebDesign } = await import('../scripts/enhance-web-design.mjs');
   await enhanceWebDesign(directory);
   const output = await readFile(join(directory,'library/example.html'),'utf8');
-  assert.equal(output.replace('  <link rel="stylesheet" href="../nour-atelier-v1.css?v=1" />\n',''),nested);
+  assert.equal(output.replace('  <link rel="stylesheet" href="../nour-atelier-v1.css?v=2" />\n',''),nested);
   const home = await readFile(join(directory,'index.html'),'utf8');
   for (const id of ['installAppBtn','resumeLink','openSettingsBtn','authModal']) {
     assert.equal(home.split('id="' + id + '"').length,2,id);
   }
   assert.match(home, /<h1>نور<\/h1>/);
-  const links = source => Array.from(source.matchAll(/href="([^"]*)"/g),m=>m[1]).filter(h=>!h.endsWith('nour-atelier-v1.css?v=1')).sort();
+  const links = source => Array.from(source.matchAll(/href="([^"]*)"/g),m=>m[1]).filter(h=>!h.endsWith('nour-atelier-v1.css?v=2')).sort();
   assert.deepEqual(links(home),links(original));
   assert.ok(home.indexOf('id="bookmarkSection"') < home.indexOf('class="apps-grid"'));
   assert.ok(home.indexOf('class="apps-grid"') < home.indexOf('id="publisherContentTitle"'));
   assert.ok(home.indexOf('class="premium-cta secondary"') < home.indexOf('class="premium-cta primary"'));
   const worker = await readFile(join(directory,'sw.js'),'utf8');
-  assert.equal(worker.replace('"nour-v11"','"nour-v10"').replace('\n  "./nour-atelier-v1.css?v=1",',''),sw);
+  assert.equal(worker.replace('"nour-v12"','"nour-v10"').replace('\n  "./nour-atelier-v1.css?v=2",',''),sw);
   const css = await readFile(join(directory,'nour-atelier-v1.css'),'utf8');
   assert.doesNotMatch(css,/@import|url\(/i);
   assert.match(css,/@media \(prefers-reduced-motion: reduce\)/);
+});
+
+test('night palette foregrounds meet 4.5:1 against the audited dark surfaces', async () => {
+  const source = await readFile('scripts/nour-atelier.css', 'utf8');
+  const hex = name => source.match(new RegExp('--night-' + name + ': #([0-9a-f]{6});'))[1];
+  const lum = name => hex(name).match(/../g).map(x => parseInt(x,16)/255)
+    .map(x => x <= .04045 ? x/12.92 : ((x+.055)/1.055)**2.4)
+    .reduce((n,x,i) => n+x*[.2126,.7152,.0722][i],0);
+  for (const fg of ['text','muted','mint','gold']) for (const bg of ['panel','control','active']) {
+    assert.ok((lum(fg)+.05)/(lum(bg)+.05)>=4.5,fg + '/' + bg);
+  }
 });
