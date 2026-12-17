@@ -4,12 +4,13 @@ import { htmlFiles } from './website-shell.mjs';
 
 export async function enhanceWebDesign(outDir) {
   const assetName = 'nour-atelier-v1.css';
+  const assetVersion = '?v=1';
   const css = await readFile(new URL('./nour-atelier.css', import.meta.url), 'utf8');
   await writeFile(join(outDir, assetName), css);
   for (const file of await htmlFiles(outDir)) {
     let html = await readFile(file, 'utf8');
     if (!/<link\b[^>]*href="[^"]*\bstyles\.css"/.test(html)) continue;
-    const asset = relative(dirname(file), join(outDir, assetName)).replaceAll('\\', '/');
+    const asset = relative(dirname(file), join(outDir, assetName)).replaceAll('\\', '/') + assetVersion;
     html = html.replace('</head>', '  <link rel="stylesheet" href="' + asset + '" />\n</head>');
     if (file === join(outDir, 'index.html')) {
       const hero = /(<section class="hero-panel spiritual-home-hero">)\s*<div class="spiritual-orbit orbit-one"[^>]*><\/div>\s*<div class="spiritual-orbit orbit-two"[^>]*><\/div>([\s\S]*?)(<div class="home-hero-verse">[\s\S]*?<\/div>)([\s\S]*?)(<\/section>)/;
@@ -38,5 +39,5 @@ export async function enhanceWebDesign(outDir) {
   }
   // Cache the stylesheet alongside the previous offline shell; do not alter request policy.
   await writeFile(sw, worker.replace('"nour-v10"', '"nour-v11"')
-    .replace('"./styles.css",', '"./styles.css",\n  "./' + assetName + '",'));
+    .replace('"./styles.css",', '"./styles.css",\n  "./' + assetName + assetVersion + '",'));
 }

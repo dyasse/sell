@@ -222,3 +222,27 @@ body:has(#quranContainer) .hero-card p { color: var(--atelier-muted) !important;
   html { scroll-behavior: auto; }
   :is(.premium-cta, .app-card, .home-category-links a, .category-door-grid > a, .knowledge-card) { transition: none; }
 }
+
+/* The original editorial sheets use explicit light surfaces; pair overrides
+   with their text tokens so saved night mode remains readable. */
+[data-theme="dark"] :is(#librarySearch, #surahSearch) {
+  background: var(--atelier-white); color: var(--atelier-ink);
+}
+[data-theme="dark"] :is(#librarySearch, #surahSearch)::placeholder { color: var(--atelier-muted); }
+[data-theme="dark"] :is(.quran-reference-box li, .hadith-reference-box blockquote, .article-faq details) {
+  background: var(--atelier-white); color: var(--atelier-ink);
+}
+[data-theme="dark"] :is(.verse-source-links a, .article-sources li, .hadith-reference-box, .source-boundary, .correction-inline) {
+  background: #283a2e;
+}
+[data-theme="dark"] :is(.quran-reference-box a, .quran-reference-box li, .hadith-reference-box dt, .article-sources li a) {
+  color: #dcebcf;
+}
+[data-theme="dark"] :is(.source-boundary p, .correction-inline p, .article-faq details p, .article-sources li span, .article-sources li small) {
+  color: var(--atelier-muted);
+}
+[data-theme="dark"] :is(.collection-count, .methodology-grid article, .editorial-profile article, .review-pipeline li, .briefs-catalog .knowledge-card) {
+  background: var(--atelier-white);
+}
+[data-theme="dark"] :is(.practice-plan, .editorial-callout, .correction-box) { background: #264839; }
+[data-theme="dark"] :is(.knowledge-article__body p, .article-sources > p, .methodology-grid p, .reference-directory p, .reference-directory span, .editorial-profile p, .review-pipeline li span) { color: var(--atelier-muted); }
