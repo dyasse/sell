@@ -95,12 +95,15 @@ test('Switching surahs invalidates earlier requests and never lets an obsolete f
 });
 
 test('The web build exposes the playback buttons without adding ads to the reader', async () => {
-  const { mkdtemp, copyFile, readFile, rm } = require('node:fs/promises');
+  const { mkdtemp, copyFile, readFile, writeFile, rm } = require('node:fs/promises');
   const { tmpdir } = require('node:os');
   const dir = await mkdtemp(join(tmpdir(), 'nour-recitation-'));
   try {
     const names = ['app-shell.js', 'quran.js', 'details.js', 'quran.html', 'details.html', 'sw.js'];
     await Promise.all(names.map((name) => copyFile(join(__dirname, '..', name), join(dir, name))));
+    // The website privacy transform versions the worker before the recitation transform.
+    const sw = join(dir, 'sw.js');
+    await writeFile(sw, (await readFile(sw, 'utf8')).replace('nour-v7', 'nour-v8'));
     const { enhanceWebRecitation } = await import('../scripts/enhance-web-recitation.mjs');
     await enhanceWebRecitation(dir);
     const read = (name) => readFile(join(dir, name), 'utf8');
