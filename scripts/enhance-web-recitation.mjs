@@ -35,6 +35,7 @@ export async function enhanceWebRecitation(outDir) {
 
   await edit('quran.js', (js) => {
     js = between(js, 'const AUDIO_BASE_URL', 'let allChapters', '');
+    js = swap(js, 'class="listen-btn android-only"', 'class="listen-btn"');
     js = between(js, 'function setupListenEvents()', 'async function loadQuran()', 'function setupListenEvents() {\n' +
       '  document.getElementById("quranContainer")?.addEventListener("click", async (event) => {\n' +
       '    const button = event.target.closest(".listen-btn");\n' +
@@ -102,6 +103,8 @@ export async function enhanceWebRecitation(outDir) {
           output = swap(output, 'src="' + script + '"', 'src="' + script + '?v=' + version + '"');
           if (entry.name === 'details.html') {
             output = swap(output, '  <script src="src/quran-sync.js"></script>\n', '');
+            output = swap(output, 'class="surah-audio-cta android-only"', 'class="surah-audio-cta"');
+            output = swap(output, 'تشغيل MP3 للسورة', 'استمع إلى تلاوة السورة');
           }
         }
         if (output !== html) await writeFile(file, output);

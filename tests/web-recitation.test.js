@@ -93,3 +93,29 @@ test('Switching surahs invalidates earlier requests and never lets an obsolete f
   assert.equal(f.controller.getState().audioTitle, 'آل عمران • مشاري العفاسي');
   assert.equal(f.audio.attempted.length, 2);
 });
+
+test('The web build exposes the playback buttons without adding ads to the reader', async () => {
+  const { mkdtemp, copyFile, readFile, rm } = require('node:fs/promises');
+  const { tmpdir } = require('node:os');
+  const dir = await mkdtemp(join(tmpdir(), 'nour-recitation-'));
+  try {
+    const names = ['app-shell.js', 'quran.js', 'details.js', 'quran.html', 'details.html', 'sw.js'];
+    await Promise.all(names.map((name) => copyFile(join(__dirname, '..', name), join(dir, name))));
+    const { enhanceWebRecitation } = await import('../scripts/enhance-web-recitation.mjs');
+    await enhanceWebRecitation(dir);
+    const read = (name) => readFile(join(dir, name), 'utf8');
+    const [list, quran, reader, shell, worker] = await Promise.all(
+      ['quran.js', 'quran.html', 'details.html', 'app-shell.js', 'sw.js'].map(read)
+    );
+    assert.match(list, /class="listen-btn" type="button"/);
+    assert.doesNotMatch(list, /listen-btn android-only/);
+    assert.match(reader, /class="surah-audio-cta"/);
+    assert.doesNotMatch(reader, /surah-audio-cta android-only/);
+    assert.doesNotMatch(quran + reader + shell, /adsbygoogle\.js/);
+    assert.doesNotMatch(shell, /quranicaudio\.com|\/fhd\/|Alafasy_128kbps/);
+    assert.match(quran, /app-shell\.js\?v=recitation-1/);
+    assert.match(worker, /\.\/app-shell\.js\?v=recitation-1/);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
