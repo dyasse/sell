@@ -10,6 +10,7 @@ import { enhancePriorityEditorial } from './enhance-priority-editorial.mjs';
 import { enhanceWebAnalytics } from './enhance-web-analytics.mjs';
 
 import { enhanceWebReaderRights } from './enhance-web-reader-rights.mjs';
+import { enhanceWebDesign } from './enhance-web-design.mjs';
 
 const rootDir = process.cwd();
 const outDir = join(rootDir, 'dist');
@@ -213,6 +214,7 @@ if (!isAndroidBuild) {
   await enhancePriorityEditorial(outDir);
   await enhanceWebAnalytics(outDir);
   await enhanceWebReaderRights(outDir);
+  await enhanceWebDesign(outDir);
 }
 await injectPlaceholders(outDir);
 await stripWebAdsFromAndroid(outDir);
