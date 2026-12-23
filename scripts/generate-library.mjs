@@ -231,7 +231,7 @@ function renderArticle(article) {
   const renderedWordCount = wordCountOf([
     article.description,
     ...article.sections.flatMap((section) => section),
-    ...hadithReferences.flatMap((reference) => [reference.text, reference.narrator, reference.grade]),
+    ...hadithReferences.flatMap((reference) => [reference.narrator, reference.grade]),
     guide.scope,
     guide.caution,
     ...practicalSteps,
@@ -284,7 +284,8 @@ function renderArticle(article) {
     type: 'article',
     schema: isPillar ? [articleSchema, breadcrumbSchema, faqSchema] : [breadcrumbSchema],
     indexable: isPillar,
-    ads: isPillar
+    ads: isPillar && !hadithReferences.length,
+    verifyAdsense: isPillar
   })}
 <body class="knowledge-page">
   ${nav('..', 'library')}
@@ -333,8 +334,8 @@ function renderArticle(article) {
       </section>
       ${hadithReferences.length ? `<section class="quran-reference-box hadith-reference-box" aria-labelledby="hadithRefs">
         <h2 id="hadithRefs">نص الحديث وتخريجه</h2>
-        ${hadithReferences.map((reference) => `<blockquote><p>«${escapeHtml(reference.text)}»</p></blockquote><dl><dt>الراوي</dt><dd>${escapeHtml(reference.narrator)}</dd><dt>الدرجة والمصدر</dt><dd>${escapeHtml(reference.grade)}</dd></dl><p><a href="${reference.url}" target="_blank" rel="noopener noreferrer external">افتح صفحة التخريج والشرح في موسوعة الأحاديث النبوية</a></p>`).join('')}
-        <p>نقل فريق نور اللفظ المختصر أعلاه من المصدر المرتبط. الشرح التالي صياغة تعليمية أصلية، ولا يستبدل الرجوع إلى كتب الشروح أو سؤال أهل العلم في الأحكام الخاصة.</p>
+        ${hadithReferences.map((reference) => `<dl><dt>الراوي</dt><dd>${escapeHtml(reference.narrator)}</dd><dt>الدرجة والمصدر</dt><dd>${escapeHtml(reference.grade)}</dd></dl><p><a href="${reference.url}" target="_blank" rel="noopener noreferrer external">المصدر: HadeethEnc.com — النص الكامل والتخريج والشرح</a></p>`).join('')}
+        <p>نعرض رابط النص الكامل لدى المصدر بدلاً من إعادة نشر مقتطف لم تُطابق ألفاظه وإصداره. بيانات الراوي والتخريج أعلاه ملخص تحريري، والشرح التالي صياغة تعليمية أصلية لا تغني عن المصدر أو سؤال أهل العلم.</p>
       </section>` : ''}
       <div class="knowledge-article__body">
         ${article.sections.map(([heading, paragraph, verse, kind], index) => {

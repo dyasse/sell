@@ -7,20 +7,8 @@
   const INTERSTITIAL_COOLDOWN_MS = 30 * 60 * 1000;
   const QUALIFIED_TRANSITIONS_PER_AD = 4;
 
-  const bannerPages = new Set([
-    "index.html",
-    "articles.html",
-    "journey.html",
-    "favorites.html",
-    "settings.html",
-    "support.html",
-    "app.html",
-    "about.html",
-    "contact.html",
-    "privacy-policy.html",
-    "terms.html",
-    "editorial-policy.html"
-  ]);
+  // Only non-reader navigational pages without imported religious text.
+  const bannerPages = new Set(["articles.html", "journey.html"]);
 
   const interstitialSourcePages = new Set(["articles.html", "journey.html"]);
 
@@ -31,18 +19,19 @@
   }
 
   function isBannerAllowed(pathname) {
-    return bannerPages.has(pageName(pathname));
+    return bannerPages.has(pageName(pathname)) && /^\/(?:articles|journey)\.html(?:[?#].*)?$/.test(String(pathname));
   }
 
   function isInterstitialSource(pathname) {
-    return interstitialSourcePages.has(pageName(pathname));
+    return interstitialSourcePages.has(pageName(pathname)) && isBannerAllowed(pathname);
   }
 
   function isQualifiedGuideTransition(fromPathname, targetHref) {
     if (!isInterstitialSource(fromPathname)) return false;
     try {
-      const targetUrl = new URL(targetHref, "https://nour-quran.local/");
-      return /^guide-[a-z0-9-]+\.html$/i.test(pageName(targetUrl.pathname));
+      const base = typeof location !== "undefined" ? location.origin : "https://nour-quran.local";
+      const targetUrl = new URL(targetHref, base + "/");
+      return targetUrl.origin === base && /^\/guide-[a-z0-9-]+\.html$/i.test(targetUrl.pathname);
     } catch (_) {
       return false;
     }

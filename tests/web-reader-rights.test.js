@@ -74,18 +74,24 @@ test('versioned shell still loads from its own cache while offline',async t=>{
 
 test('reader ties unmodified text and footnotes to the selected verse, never to an older request', async t => {
   const { dir } = await worker(t);
-  const els = Object.fromEntries(['tafsirModal','tTitle','tBody','tFootnotes','tSource'].map(id => [id,{style:{}}]));
+  const els = Object.fromEntries(['tafsirModal','tTitle','tBody','tFootnotes','tSource','tVersion'].map(id => [id,{style:{}}]));
   const calls = [], bookmarks = {};
+  let editionVersion = '1.0.2';
   const ctx = vm.createContext({
     document:{getElementById:id=>els[id],addEventListener(){}},
     localStorage:{setItem:(key,value)=>{bookmarks[key]=JSON.parse(value);}},
     window:{addEventListener(){}}, navigator:{onLine:true}, AbortController, setTimeout, clearTimeout,
-    fetch:(url,options)=>new Promise(resolve=>calls.push({url,options,resolve}))
+    fetch:(url,options)=>{
+      if(url.includes('/translations/list/')) return Promise.resolve({ok:true,json:async()=>({translations:[{key:'arabic_moyassar',version:editionVersion}]})});
+      return new Promise(resolve=>calls.push({url,options,resolve}));
+    }
   });
   vm.runInContext(await readFile(join(dir,'details.js'),'utf8'),ctx);
   const run = code => vm.runInContext(code,ctx);
   const first = run('saveAndTafsir(1, 1, "الفاتحة")');
+  await new Promise(setImmediate);
   const second = run('saveAndTafsir(1, 2, "الفاتحة")');
+  await new Promise(setImmediate);
   assert.equal(calls[0].options.signal.aborted,true);
   assert.equal(calls[1].url,'https://quranenc.com/api/v1/translation/aya/arabic_moyassar/1/2');
   assert.equal(calls[1].options.cache,'no-store');
@@ -99,18 +105,26 @@ test('reader ties unmodified text and footnotes to the selected verse, never to 
   assert.equal(els.tBody.textContent,' نصّ المصدر ');
   assert.equal(els.tFootnotes.textContent,'حاشية\nثانية');
   assert.equal(els.tFootnotes.hidden,false);
+  assert.equal(els.tVersion.textContent,'1.0.2');
   assert.match(els.tSource.href,/arabic_moyassar\/1\/2$/);
   assert.equal(bookmarks.nour_bookmark.verse,2);
   const wrong = run('saveAndTafsir(1, 3, "الفاتحة")');
+  await new Promise(setImmediate);
   calls[2].resolve(response('2','wrong verse',''));
   await wrong;
   assert.match(els.tBody.textContent,/تعذر تحميل/);
   assert.equal(els.tFootnotes.hidden,true);
   const closing = run('saveAndTafsir(1, 3, "الفاتحة")');
+  await new Promise(setImmediate);
   run('closeTafsir()');
   calls[3].resolve(response('3','closed',''));
   await closing;
   assert.equal(calls[3].options.signal.aborted,true);
   assert.equal(els.tafsirModal.style.display,'none');
   assert.notEqual(els.tBody.textContent,'closed');
+  editionVersion = '';
+  await run('saveAndTafsir(1, 4, "الفاتحة")');
+  assert.match(els.tBody.textContent,/تعذر تحميل/);
+  assert.equal(els.tVersion.textContent,'—');
+  assert.equal(calls.length,4, 'No verse fetch without valid metadata');
 });
