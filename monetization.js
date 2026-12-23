@@ -284,7 +284,14 @@
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) { leavingPage = false; void showAndroidBannerAd(); }
     });
-    if (!policy.isBannerAllowed(window.location.pathname)) return;
+    if (!policy.isBannerAllowed(window.location.pathname)) {
+      // Privacy settings must remain available independently of ad placement.
+      // Do not request consent or show a form on protected reader pages.
+      if (document.querySelector("[data-admob-privacy-options]")) {
+        await ensureConsent();
+      }
+      return;
+    }
     bindNaturalInterstitialTransitions();
     await Promise.all([
       showAndroidBannerAd(),
