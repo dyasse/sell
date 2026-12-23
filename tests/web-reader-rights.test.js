@@ -76,13 +76,11 @@ test('reader ties unmodified text and footnotes to the selected verse, never to 
   const { dir } = await worker(t);
   const els = Object.fromEntries(['tafsirModal','tTitle','tBody','tFootnotes','tSource','tVersion'].map(id => [id,{style:{}}]));
   const calls = [], bookmarks = {};
-  let editionVersion = '1.0.2';
   const ctx = vm.createContext({
     document:{getElementById:id=>els[id],addEventListener(){}},
     localStorage:{setItem:(key,value)=>{bookmarks[key]=JSON.parse(value);}},
     window:{addEventListener(){}}, navigator:{onLine:true}, AbortController, setTimeout, clearTimeout,
     fetch:(url,options)=>{
-      if(url.includes('/translations/list/')) return Promise.resolve({ok:true,json:async()=>({translations:[{key:'arabic_moyassar',version:editionVersion}]})});
       return new Promise(resolve=>calls.push({url,options,resolve}));
     }
   });
@@ -105,7 +103,7 @@ test('reader ties unmodified text and footnotes to the selected verse, never to 
   assert.equal(els.tBody.textContent,' نصّ المصدر ');
   assert.equal(els.tFootnotes.textContent,'حاشية\nثانية');
   assert.equal(els.tFootnotes.hidden,false);
-  assert.equal(els.tVersion.textContent,'1.0.2');
+  assert.equal(els.tVersion.textContent,'V1.0.1');
   assert.match(els.tSource.href,/arabic_moyassar\/1\/2$/);
   assert.equal(bookmarks.nour_bookmark.verse,2);
   const wrong = run('saveAndTafsir(1, 3, "الفاتحة")');
@@ -122,9 +120,11 @@ test('reader ties unmodified text and footnotes to the selected verse, never to 
   assert.equal(calls[3].options.signal.aborted,true);
   assert.equal(els.tafsirModal.style.display,'none');
   assert.notEqual(els.tBody.textContent,'closed');
-  editionVersion = '';
-  await run('saveAndTafsir(1, 4, "الفاتحة")');
+  const unavailable = run('saveAndTafsir(1, 4, "الفاتحة")');
+  await new Promise(setImmediate);
+  calls[4].resolve({ok:false,status:503});
+  await unavailable;
   assert.match(els.tBody.textContent,/تعذر تحميل/);
   assert.equal(els.tVersion.textContent,'—');
-  assert.equal(calls.length,4, 'No verse fetch without valid metadata');
+  assert.equal(calls.length,5, 'Exactly one official verse request per selection');
 });

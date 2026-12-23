@@ -255,7 +255,10 @@ test('Android web build keeps the original compact library and excludes generate
   assert.match(androidReader, /المصدر: QuranEnc\.com/);
   assert.match(androidReader, /id="tVersion"/);
   assert.doesNotMatch(androidReader, /adsbygoogle\.js/);
-  assert.match(androidReaderJS, /quranenc\.com\/api\/v1\/translations\/list/);
+  assert.match(androidReaderJS, /quranenc\.com\/api\/v1\/translation\/aya\/arabic_moyassar/);
+  assert.doesNotMatch(androidReaderJS, /translations\/list/);
+  assert.match(androidReaderJS, /V1\.0\.1/);
+  assert.match(androidReader, /آخر إصدار معلن على صفحة المصدر/);
   assert.doesNotMatch(androidReaderJS, /api\.alquran\.cloud/);
   assert.doesNotMatch(androidQuran, /data-web-seo-content/);
   assert.doesNotMatch(androidQuran, /كيف تستعمل فهرس القرآن من غير أن تفصل الآية عن سياقها/);

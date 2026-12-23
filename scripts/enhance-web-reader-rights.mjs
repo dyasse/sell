@@ -16,7 +16,7 @@ export async function enhanceWebReaderRights(outDir, { android = false } = {}) {
     ['"nour-v9"', '"nour-v10"'],
     ['    requestUrl.hostname.endsWith("quran.com") ||\n', ''],
     ['"./quran.js?v=recitation-1"', '"./quran.js?v=cache-rights-1"'],
-    ['"./details.js?v=recitation-1"', '"./details.js?v=islamhouse-1"'],
+    ['"./details.js?v=recitation-1"', '"./details.js?v=islamhouse-2"'],
     ['\n  self.clients.claim();\n', '\n'],
     [`keys.filter((key) => !validCaches.includes(key)).map((key) => caches.delete(key))
     ))`, `keys.filter((key) => /^nour-v\\d+-(?:static|runtime|api|fonts|audio-manifest)$/.test(key) && !validCaches.includes(key)).map((key) => caches.delete(key))
@@ -49,11 +49,11 @@ export async function enhanceWebReaderRights(outDir, { android = false } = {}) {
   ]);
   if (!android) await edit('quran.html', [['quran.js?v=recitation-1', 'quran.js?v=cache-rights-1']]);
   await edit('details.html', [
-    ...(android ? [] : [['details.js?v=recitation-1', 'details.js?v=islamhouse-1']]),
+    ...(android ? [] : [['details.js?v=recitation-1', 'details.js?v=islamhouse-2']]),
     ['<p id="tBody">جاري جلب التفسير...</p>', `<p id="tBody" role="status" style="white-space: pre-wrap">جاري جلب التفسير...</p>
         <p id="tFootnotes" style="white-space: pre-wrap" hidden></p>
         <p><small>التفسير الميسّر · مجمع الملك فهد لطباعة المصحف الشريف ·
-          <a id="tSource" href="https://quranenc.com/ar/browse/arabic_moyassar" referrerpolicy="no-referrer">المصدر: QuranEnc.com</a> · الإصدار: <bdi id="tVersion">—</bdi> ·
+          <a id="tSource" href="https://quranenc.com/ar/browse/arabic_moyassar" referrerpolicy="no-referrer">المصدر: QuranEnc.com</a> · آخر إصدار معلن على صفحة المصدر (تحققنا منه في 23/12/2026): <bdi id="tVersion">—</bdi> ·
           <a href="mailto:admin@islamhouse.com" referrerpolicy="no-referrer">إرسال ملاحظة للمصدر</a>
         </small></p>`]
   ]);
@@ -96,14 +96,6 @@ async function saveAndTafsir(id, verse, name) {
   const timer = setTimeout(() => controller.abort("timeout"), 10000);
   try {
     const options = { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal };
-    const metadataResponse = await fetch("https://quranenc.com/api/v1/translations/list/ar/?localization=ar", options);
-    if (!metadataResponse.ok) throw new Error("Translation metadata unavailable");
-    const entries = (await metadataResponse.json())?.translations;
-    const edition = Array.isArray(entries) && entries.find(item => item.key === "arabic_moyassar");
-    if (!edition || typeof edition.version !== "string" || !/^v?\\d+(?:\\.\\d+)+$/i.test(edition.version)) {
-      throw new Error("Missing edition version");
-    }
-    if (tafsirRequest !== controller || controller.signal.aborted) return;
     const response = await fetch("https://quranenc.com/api/v1/translation/aya/arabic_moyassar/" + ref, options);
     if (!response.ok) throw new Error("Tafsir HTTP " + response.status);
     const result = (await response.json())?.result;
@@ -113,7 +105,9 @@ async function saveAndTafsir(id, verse, name) {
       throw new Error("Invalid or mismatched tafsir");
     }
     if (tafsirRequest !== controller || controller.signal.aborted) return;
-    version.textContent = edition.version;
+    // The verse endpoint does not expose edition metadata. Label the published
+    // edition as such, not as a guaranteed version of this specific API response.
+    version.textContent = "V1.0.1";
     body.textContent = result.translation;
     footnotes.textContent = result.footnotes || "";
     footnotes.hidden = !footnotes.textContent.trim();
@@ -131,7 +125,7 @@ async function saveAndTafsir(id, verse, name) {
 
   await edit('about.html', [[
     '<li><strong>التفسير:</strong> قد يُطلب من AlQuran.Cloud. نراجع حالياً نطاق الترخيص قبل أي استعمال تجاري أو إعلاني.</li>',
-    '<li><strong>التفسير الميسّر:</strong> صادر عن مجمع الملك فهد لطباعة المصحف الشريف، ويُعرض من <a href="https://quranenc.com/ar/browse/arabic_moyassar">QuranEnc.com</a> مع رقم الإصدار المسترجع من المصدر عند القراءة وفق <a href="https://quranenc.com/ar/home/api/terms">شروط إعادة النشر</a>. لا نعرض إعلانات على صفحة القراءة أو في نافذة التفسير. المحتوى مجاني، وأي ملاحظة على المحتوى يمكن إرسالها إلى <a href="mailto:admin@islamhouse.com">فريق IslamHouse</a>.</li>'
+    '<li><strong>التفسير الميسّر:</strong> صادر عن مجمع الملك فهد لطباعة المصحف الشريف، ويُعرض من <a href="https://quranenc.com/ar/browse/arabic_moyassar">QuranEnc.com</a> مع آخر رقم إصدار معلن على صفحة المصدر (V1.0.1، تم التحقق في 23/12/2026). واجهة الآية لا تُرجع رقم إصدار خاصاً بالرد. نراجع صفحة الإصدار عند كل تحديث، ونعرض النص مباشرة دون حفظ نسخة محلية، وذلك وفق <a href="https://quranenc.com/ar/home/api/terms">شروط إعادة النشر</a>. لا نعرض إعلانات على صفحة القراءة أو في نافذة التفسير. المحتوى مجاني، وأي ملاحظة على المحتوى يمكن إرسالها إلى <a href="mailto:admin@islamhouse.com">فريق IslamHouse</a>.</li>'
   ]]);
   await edit('privacy-policy.html', [
     ['Quran.com أو AlQuran.Cloud', 'Quran.com أو QuranEnc.com'],
