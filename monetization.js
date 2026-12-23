@@ -12,6 +12,7 @@
   let interstitialPreparePromise = null;
   let privacyOptionsRequired = false;
   let navigationInProgress = false;
+  let leavingPage = false;
 
   function isAndroidCapacitor() {
     return window.Capacitor?.getPlatform?.() === "android";
@@ -106,12 +107,13 @@
   }
 
   async function showAndroidBannerAd() {
-    if (!policy?.isBannerAllowed(window.location.pathname)) return false;
+    if (leavingPage || !policy?.isBannerAllowed(window.location.pathname)) return false;
 
     try {
       const { admob, config, canRequestAds } = await ensureConsent();
       if (!admob || !config || !canRequestAds) return false;
 
+      if (leavingPage || !policy?.isBannerAllowed(window.location.pathname)) return false;
       await admob.showBanner({
         adId: config.bannerAdUnitId,
         adSize: "ADAPTIVE_BANNER",
@@ -120,6 +122,7 @@
         isTesting: Boolean(config.isTesting)
       });
 
+      if (leavingPage) { await removeAndroidBanner(); return false; }
       document.body.classList.add("android-banner-active");
       document.documentElement.style.setProperty(
         "--android-banner-space",
@@ -259,10 +262,36 @@
     });
   }
 
+  async function removeAndroidBanner() {
+    document.body?.classList.remove("android-banner-active");
+    document.documentElement.style.removeProperty("--android-banner-space");
+    try { await getAdMobPlugin()?.removeBanner?.(); } catch (error) {
+      console.warn("Unable to remove native banner", error);
+    }
+  }
+
   async function initAndroidAds() {
     if (!isAndroidCapacitor() || !policy) return;
     getSessionStartedAt();
     bindPrivacyButtons();
+    // Native banner views can outlive a WebView document. Remove any old banner
+    // before showing a new one, and never request ads on protected pages.
+    await removeAndroidBanner();
+    window.addEventListener("pagehide", () => {
+      leavingPage = true;
+      void removeAndroidBanner();
+    });
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) { leavingPage = false; void showAndroidBannerAd(); }
+    });
+    if (!policy.isBannerAllowed(window.location.pathname)) {
+      // Privacy settings must remain available independently of ad placement.
+      // Do not request consent or show a form on protected reader pages.
+      if (document.querySelector("[data-admob-privacy-options]")) {
+        await ensureConsent();
+      }
+      return;
+    }
     bindNaturalInterstitialTransitions();
     await Promise.all([
       showAndroidBannerAd(),

@@ -217,6 +217,10 @@ if (!isAndroidBuild) {
   await enhanceWebReaderRights(outDir);
   await enhanceWebDesign(outDir);
   await enhanceWebTheme(outDir);
+  const sw = join(outDir, 'sw.js');
+  await writeFile(sw, (await readFile(sw, 'utf8')).replace('"nour-v14"', '"nour-v15"'));
+} else {
+  await enhanceWebReaderRights(outDir, { android: true });
 }
 await injectPlaceholders(outDir);
 await stripWebAdsFromAndroid(outDir);

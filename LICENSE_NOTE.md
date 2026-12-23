@@ -34,33 +34,15 @@ bundled, cached, or redistributed by this repository or its build artifacts.
 
 ---
 
-## 3. Tafsir (Quranic Interpretation) — AlQuran.Cloud API
+## 3. Tafsir and hadith — IslamHouse permission
 
-- **Provider:** AlQuran.Cloud (https://alquran.cloud)
-- **Endpoint:** `https://api.alquran.cloud/v1/ayah/{ref}/{edition}`
-- **Edition used:** `ar.muyassar` (التفسير الميسر)
-- **License:** Free API for non-commercial educational use under
-  [AlQuran.Cloud terms](https://alquran.cloud/api).
-- **Attribution required:** "Tafsir provided by AlQuran.Cloud"
+Owner-provided written permission dated 22 December 2026 covers Nour Quran's website and Android app. It requires unchanged publisher text, visible attribution, free access, latest editions when updating, error reporting to admin@islamhouse.com, and decent ads never adjacent to their texts or audio. No fee or contract was requested. This permission does not extend to unrelated providers.
 
----
+- Tafsir: **التفسير الميسر**, King Fahd Glorious Quran Printing Complex, source QuranEnc.com, key `arabic_moyassar`. The official publisher page was checked on 23 December 2026 and lists V1.0.1 (last update 9 November 2026). The live verse endpoint returns the tafsir and footnotes but not a version, and the Arabic translations-list API returns an empty list. The interface explicitly labels this as the last verified published edition, not the edition guaranteed for each API response. Fetch each verse directly with no local cache; display text and footnotes unmodified; offer the source link on failure. Recheck the official edition page and update the label at every release. Before production sign-off, obtain confirmation from the publisher that the verse endpoint serves that published edition (or adopt an official versioned dataset).
+- Official [API documentation](https://quranenc.com/en/home/api/terms) and [edition page](https://quranenc.com/ar/browse/arabic_moyassar).
+- Hadith: the five editorial articles retain links to the individual HadeethEnc.com records. The previously shortened quotations are withheld from the rendered verification block pending comparison with complete publisher records. Summaries are Nour editorial material, not a verbatim HadeethEnc reproduction.
+- IslamHouse books/audio: no new import is included here. For future imports preserve the full item unchanged, identify IslamHouse.com and link the original item, verify the latest version and keep access free.
+- Do not add AdSense to hadith pages or reading/tafsir pages. Native banner allowlist is limited to the two navigation pages. Check actual ad categories and Auto Ads exclusions in the publisher dashboard, and native placement on a device before release.
+- Keep permission correspondence privately and report verified source errors to the contact above. Do not publish correspondence or claim broader licensing or endorsement.
 
-## In-App Disclosure Locations
-
-The following in-app pages contain the content source and licensing disclosure
-required for Google Play / AdSense compliance:
-
-- `about.html` → Section: "مصادر المحتوى وإقرار حقوق الملكية الفكرية"
-- `privacy-policy.html` → Section 8: "مصادر المحتوى القرآني وإقرار الترخيص"
-
----
-
-## Release Checklist
-
-- [x] Quran text source documented (Quran.com API)
-- [x] Audio source documented (QuranicAudio.com / fahad_alkandari)
-- [x] Tafsir source documented (AlQuran.Cloud ar.muyassar)
-- [x] In-app disclosure added to About page
-- [x] In-app disclosure added to Privacy Policy (Section 8)
-- [x] No Quran audio files bundled in repository
-- [x] Service worker explicitly excludes full audio MP3 from Cache Storage
+The Quran.com and recitation rights documented above are separate and must still be verified for any monetized usage.

@@ -141,6 +141,9 @@ test('website build generates discoverable pages, structured data, and a complet
   assert.match(hadithPage, /نص الحديث وتخريجه/);
   assert.match(hadithPage, /hadeethenc\.com\/ar\/browse\/hadith\/\d+/);
   assert.match(hadithPage, /الدرجة والمصدر/);
+  assert.match(hadithPage, /المصدر: HadeethEnc\.com/);
+  assert.doesNotMatch(hadithPage, /adsbygoogle\.js/);
+  assert.doesNotMatch(hadithPage, /<blockquote><p>/);
   const catalogs = [index, home, encyclopediaSitemap, await readFile(join(rootDir, 'dist', 'feed.xml'), 'utf8'), ...await Promise.all(categories.map(({ slug }) => readFile(join(rootDir, 'dist', 'library', `${slug}.html`), 'utf8')))];
   for (const draft of drafts) {
     const legacy = await readFile(join(rootDir, 'dist', 'library', `${draft.slug}.html`), 'utf8');
@@ -190,9 +193,10 @@ test('website build connects AdSense only to approved editorial surfaces', async
     'guide-daily-quran.html',
     'guide-prayer-times.html',
     'guide-privacy-offline.html',
-    ...articles.filter(({ qualityTier }) => qualityTier === 'pillar').map(({ slug }) => `library/${slug}.html`)
+    ...articles.filter(({ qualityTier, hadithRefs }) => qualityTier === 'pillar' && !hadithRefs?.length).map(({ slug }) => `library/${slug}.html`)
   ];
   const protectedPages = [
+    ...articles.filter(a => a.hadithRefs?.length).map(a => `library/${a.slug}.html`),
     'index.html',
     'articles.html',
     'journey.html',
@@ -246,6 +250,16 @@ test('Android web build keeps the original compact library and excludes generate
   assert.match(androidQuran, nativeRuntime);
   assert.doesNotMatch(androidLibrary, /pagead2\.googlesyndication\.com/);
   assert.doesNotMatch(androidQuran, /pagead2\.googlesyndication\.com/);
+  const androidReader = await readFile(join(rootDir, 'dist', 'details.html'), 'utf8');
+  const androidReaderJS = await readFile(join(rootDir, 'dist', 'details.js'), 'utf8');
+  assert.match(androidReader, /المصدر: QuranEnc\.com/);
+  assert.match(androidReader, /id="tVersion"/);
+  assert.doesNotMatch(androidReader, /adsbygoogle\.js/);
+  assert.match(androidReaderJS, /quranenc\.com\/api\/v1\/translation\/aya\/arabic_moyassar/);
+  assert.doesNotMatch(androidReaderJS, /translations\/list/);
+  assert.match(androidReaderJS, /V1\.0\.1/);
+  assert.match(androidReader, /آخر إصدار معلن على صفحة المصدر/);
+  assert.doesNotMatch(androidReaderJS, /api\.alquran\.cloud/);
   assert.doesNotMatch(androidQuran, /data-web-seo-content/);
   assert.doesNotMatch(androidQuran, /كيف تستعمل فهرس القرآن من غير أن تفصل الآية عن سياقها/);
   await assert.rejects(stat(join(rootDir, 'dist', 'library', 'quran-stories.html')));

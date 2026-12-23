@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export async function enhanceWebReaderRights(outDir) {
+export async function enhanceWebReaderRights(outDir, { android = false } = {}) {
   async function edit(name, pairs) {
     const path = join(outDir, name);
     let text = await readFile(path, 'utf8');
@@ -12,11 +12,11 @@ export async function enhanceWebReaderRights(outDir) {
     await writeFile(path, text);
   }
   const api = '  if (isApiRequest(request, requestUrl)) {';
-  await edit('sw.js', [
+  if (!android) await edit('sw.js', [
     ['"nour-v9"', '"nour-v10"'],
     ['    requestUrl.hostname.endsWith("quran.com") ||\n', ''],
     ['"./quran.js?v=recitation-1"', '"./quran.js?v=cache-rights-1"'],
-    ['"./details.js?v=recitation-1"', '"./details.js?v=cache-rights-1"'],
+    ['"./details.js?v=recitation-1"', '"./details.js?v=islamhouse-2"'],
     ['\n  self.clients.claim();\n', '\n'],
     [`keys.filter((key) => !validCaches.includes(key)).map((key) => caches.delete(key))
     ))`, `keys.filter((key) => /^nour-v\\d+-(?:static|runtime|api|fonts|audio-manifest)$/.test(key) && !validCaches.includes(key)).map((key) => caches.delete(key))
@@ -27,7 +27,7 @@ export async function enhanceWebReaderRights(outDir) {
     contentHost === "api.quran.com" ||
     contentHost === "api.qurancdn.com" ||
     contentHost === "apis.quran.foundation" ||
-    (contentHost === "quranenc.com" && requestUrl.pathname.startsWith("/api/v1/translation/")) ||
+    (contentHost === "quranenc.com" && requestUrl.pathname.startsWith("/api/v1/")) ||
     (contentHost === "api.alquran.cloud" && requestUrl.pathname.startsWith("/v1/ayah/"));
   if (onlineContent) {
     event.respondWith(fetch(request, { cache: "no-store" }));
@@ -43,14 +43,18 @@ export async function enhanceWebReaderRights(outDir) {
         return caches.match("./index.html");
       })`]
   ]);
-  await edit('quran.html', [['quran.js?v=recitation-1', 'quran.js?v=cache-rights-1']]);
+  if (android) await edit('sw.js', [
+    ['"nour-v7"', '"nour-v15"'],
+    [api, '  if (requestUrl.hostname === "quranenc.com" || requestUrl.hostname === "api.quran.com") {\n    event.respondWith(fetch(request, { cache: "no-store" }));\n    return;\n  }\n' + api]
+  ]);
+  if (!android) await edit('quran.html', [['quran.js?v=recitation-1', 'quran.js?v=cache-rights-1']]);
   await edit('details.html', [
-    ['details.js?v=recitation-1', 'details.js?v=cache-rights-1'],
+    ...(android ? [] : [['details.js?v=recitation-1', 'details.js?v=islamhouse-2']]),
     ['<p id="tBody">جاري جلب التفسير...</p>', `<p id="tBody" role="status" style="white-space: pre-wrap">جاري جلب التفسير...</p>
         <p id="tFootnotes" style="white-space: pre-wrap" hidden></p>
         <p><small>التفسير الميسّر · مجمع الملك فهد لطباعة المصحف الشريف ·
-          <a id="tSource" href="https://quranenc.com/ar/browse/arabic_moyassar" referrerpolicy="no-referrer">المصدر: QuranEnc</a> · الإصدار المنشور لدى المصدر: <bdi>1.0.1</bdi> ·
-          <a href="https://quranenc.com/ar/home/contact_us" referrerpolicy="no-referrer">إرسال ملاحظة للمصدر</a>
+          <a id="tSource" href="https://quranenc.com/ar/browse/arabic_moyassar" referrerpolicy="no-referrer">المصدر: QuranEnc.com</a> · آخر إصدار معلن على صفحة المصدر (تحققنا منه في 23/12/2026): <bdi id="tVersion">—</bdi> ·
+          <a href="mailto:admin@islamhouse.com" referrerpolicy="no-referrer">إرسال ملاحظة للمصدر</a>
         </small></p>`]
   ]);
   await edit('quran.js', [
@@ -79,7 +83,9 @@ async function saveAndTafsir(id, verse, name) {
   const body = openTafsirModal(name, verse);
   const footnotes = document.getElementById("tFootnotes");
   const source = document.getElementById("tSource");
-  if (!body || !footnotes || !source) return;
+  const version = document.getElementById("tVersion");
+  if (!body || !footnotes || !source || !version) return;
+  version.textContent = "—";
 
   footnotes.textContent = "";
   footnotes.hidden = true;
@@ -89,9 +95,8 @@ async function saveAndTafsir(id, verse, name) {
   tafsirRequest = controller;
   const timer = setTimeout(() => controller.abort("timeout"), 10000);
   try {
-    const response = await fetch("https://quranenc.com/api/v1/translation/aya/arabic_moyassar/" + ref, {
-      cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal
-    });
+    const options = { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", signal: controller.signal };
+    const response = await fetch("https://quranenc.com/api/v1/translation/aya/arabic_moyassar/" + ref, options);
     if (!response.ok) throw new Error("Tafsir HTTP " + response.status);
     const result = (await response.json())?.result;
     if (!result || Number(result.sura) !== Number(id) || Number(result.aya) !== Number(verse) ||
@@ -100,6 +105,9 @@ async function saveAndTafsir(id, verse, name) {
       throw new Error("Invalid or mismatched tafsir");
     }
     if (tafsirRequest !== controller || controller.signal.aborted) return;
+    // The verse endpoint does not expose edition metadata. Label the published
+    // edition as such, not as a guaranteed version of this specific API response.
+    version.textContent = "V1.0.1";
     body.textContent = result.translation;
     footnotes.textContent = result.footnotes || "";
     footnotes.hidden = !footnotes.textContent.trim();
@@ -117,12 +125,13 @@ async function saveAndTafsir(id, verse, name) {
 
   await edit('about.html', [[
     '<li><strong>التفسير:</strong> قد يُطلب من AlQuran.Cloud. نراجع حالياً نطاق الترخيص قبل أي استعمال تجاري أو إعلاني.</li>',
-    '<li><strong>التفسير الميسّر:</strong> صادر عن مجمع الملك فهد لطباعة المصحف الشريف، ويُعرض على الويب من <a href="https://quranenc.com/ar/browse/arabic_moyassar">QuranEnc</a> (الإصدار المنشور لدى المصدر: <bdi>1.0.1</bdi>) وفق <a href="https://quranenc.com/ar/home/api/terms">شروط إعادة النشر</a>. لا نعرض إعلانات على صفحة القراءة أو في نافذة التفسير.</li>'
+    '<li><strong>التفسير الميسّر:</strong> صادر عن مجمع الملك فهد لطباعة المصحف الشريف، ويُعرض من <a href="https://quranenc.com/ar/browse/arabic_moyassar">QuranEnc.com</a> مع آخر رقم إصدار معلن على صفحة المصدر (V1.0.1، تم التحقق في 23/12/2026). واجهة الآية لا تُرجع رقم إصدار خاصاً بالرد. نراجع صفحة الإصدار عند كل تحديث، ونعرض النص مباشرة دون حفظ نسخة محلية، وذلك وفق <a href="https://quranenc.com/ar/home/api/terms">شروط إعادة النشر</a>. لا نعرض إعلانات على صفحة القراءة أو في نافذة التفسير. المحتوى مجاني، وأي ملاحظة على المحتوى يمكن إرسالها إلى <a href="mailto:admin@islamhouse.com">فريق IslamHouse</a>.</li>'
   ]]);
-  await edit('privacy-policy.html', [[
-    'لا تُرسل تلقائياً إلى حساب سحابي إلا عند تفعيل ميزة تتطلب ذلك.</p>',
-    'لا تُرسل تلقائياً إلى حساب سحابي إلا عند تفعيل ميزة تتطلب ذلك.</p><p>على الويب يحتاج تحميل فهرس السور ونص الآيات إلى الاتصال بخدمة Quran.com، ويُرسل رقم السورة والآية إلى QuranEnc عند فتح التفسير. لا يحتفظ الموقع بنسخة من هذه الردود للقراءة دون اتصال. تبقى العلامات والتفضيلات محفوظة محلياً. راجع <a href="guide-privacy-offline.html">دليل العمل دون اتصال</a>.</p>'
-  ]]);
+  await edit('privacy-policy.html', [
+    ['Quran.com أو AlQuran.Cloud', 'Quran.com أو QuranEnc.com'],
+    ['لا تُرسل تلقائياً إلى حساب سحابي إلا عند تفعيل ميزة تتطلب ذلك.</p>',
+    'لا تُرسل تلقائياً إلى حساب سحابي إلا عند تفعيل ميزة تتطلب ذلك.</p><p>يحتاج تحميل فهرس السور ونص الآيات إلى الاتصال بخدمة Quran.com، ويُرسل رقم السورة والآية إلى QuranEnc عند فتح التفسير. لا يحتفظ الموقع بنسخة من هذه الردود للقراءة دون اتصال. تبقى العلامات والتفضيلات محفوظة محلياً. راجع <a href="guide-privacy-offline.html">دليل العمل دون اتصال</a>.</p>']
+  ]);
 
   await edit('guide-privacy-offline.html', [
     ['لكن النصوص أو المواقيت التي تُجلب من خدمات خارجية قد لا تتوفر أول مرة دون شبكة، وقد تصبح البيانات القديمة غير مناسبة لتاريخ جديد.', 'يتطلب فهرس السور ونص الآيات والتفسير اتصالاً عند التحميل. تبقى علامة القراءة والتفضيلات المحفوظة على جهازك. تحتاج المواقيت الجديدة إلى اتصال إذا لم تتوفر بيانات مناسبة لليوم والمكان.']
